@@ -127,15 +127,36 @@
   };
 
   /* ------------------------------------------------------------------
+     Content: data/*.json lists the projects and apps, and each entry
+     points at its own HTML file, which is loaded for the live previews.
+     ------------------------------------------------------------------ */
+  function loadCollection(url) {
+    return fetch(url)
+      .then(function (r) { if (!r.ok) throw new Error(url + ' returned ' + r.status); return r.json(); })
+      .then(function (list) {
+        return Promise.all(list.map(function (item) {
+          if (!item.file) return item;
+          return fetch(item.file)
+            .then(function (r) { return r.ok ? r.text() : ''; })
+            .then(function (text) { item.html = text; return item; });
+        }));
+      })
+      .catch(function (err) {
+        if (location.protocol === 'file:') console.warn('Projects load over HTTP. Serve this folder locally (see README) instead of opening index.html directly.');
+        else console.error(err);
+        return [];
+      });
+  }
+
+  /* ------------------------------------------------------------------
      Project store
      ------------------------------------------------------------------ */
   var Store = {
     list: [],
     byId: function (id) { return this.list.filter(function (p) { return p.id === id; })[0]; },
     init: function () {
-      var el = $('#projects-data');
-      try { this.list = JSON.parse((el && el.textContent.trim()) || '[]'); } catch (e) { this.list = []; }
-      return Promise.resolve();
+      var self = this;
+      return loadCollection('data/projects.json').then(function (list) { self.list = list; });
     }
   };
 
@@ -1438,11 +1459,12 @@
      05 · App Development: live previews + viewer (desktop / mobile)
      ------------------------------------------------------------------ */
   var APPS = [];
-  try { APPS = JSON.parse(($('#apps-data') || {}).textContent || '[]'); } catch (e) { APPS = []; }
+  var appsReady = null;
   var AppShow = {
     mounted: false,
     init: function () {
-      var sec = $('#apps'), self = this; if (!sec || !APPS.length) return;
+      var sec = $('#apps'), self = this; if (!sec) return;
+      appsReady = loadCollection('data/apps.json').then(function (list) { APPS.push.apply(APPS, list); });
       sec.addEventListener('click', function (e) {
         var fb = e.target.closest('[data-feat]'); if (fb) { Feat.open(+fb.dataset.feat); return; }
         var b = e.target.closest('[data-app]'); if (!b) return;
@@ -1460,7 +1482,11 @@
       setTimeout(go, 5000);
     },
     mount: function () {
-      if (this.mounted) return; this.mounted = true;
+      if (this.mounted || !appsReady) return; this.mounted = true;
+      var self = this;
+      appsReady.then(function () { self.mountFrames(); });
+    },
+    mountFrames: function () {
       var self = this;
       $$('#apps .ap-card').forEach(function (card, i) {
         var a = APPS[i]; if (!a) return;

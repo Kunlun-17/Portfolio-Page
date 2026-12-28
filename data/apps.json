@@ -1,0 +1,173 @@
+[
+  {
+    "id": "team-task-tracker",
+    "title": "Team Task Tracker",
+    "kind": "Team Productivity App",
+    "url": "dafreta.dev/apps/team-task-tracker",
+    "desc": "A weekly task board I built for a real team. Everyone sees who is working on what from Monday to Friday, with live progress for each person, team and private chat, follow-up notifications, and user roles.",
+    "feats": [
+      "Week and month views",
+      "Live sync and team chat",
+      "Accounts and roles",
+      "Follow-up notifications"
+    ],
+    "tech": [
+      "HTML",
+      "CSS",
+      "JavaScript",
+      "Firebase"
+    ],
+    "note": "In this demo you are signed in as David, the super admin. Signing out and account changes are turned off so the demo stays intact; everything else works.",
+    "details": [
+      [
+        "Weekly planning",
+        "calendar",
+        [
+          "A Monday-to-Friday board for each week, with arrows to move between weeks",
+          "Week view and month view, with quick jumps by month and year",
+          "Filter the list by teammate and by status",
+          "Live progress for the week and a progress bar for each person",
+          "On phones, swipe left or right to change weeks"
+        ]
+      ],
+      [
+        "Tasks",
+        "check",
+        [
+          "Add a task with a title, status, due date, notes and links",
+          "Three statuses: not started, in progress and done",
+          "Admins can create tasks for any teammate and reassign them",
+          "Members add their own tasks and can only edit their own",
+          "Follow-up notes on a task, so feedback stays with the work"
+        ]
+      ],
+      [
+        "Team chat",
+        "chat",
+        [
+          "A team room everyone shares",
+          "Private one-to-one chats with every member",
+          "Unread counts, message pop-ups and a sound for new messages",
+          "Edit your own messages after sending",
+          "Super admins can clear all chat history"
+        ]
+      ],
+      [
+        "Notifications",
+        "bell",
+        [
+          "A bell with alerts when a task is assigned, followed up on or completed",
+          "Browser notifications for new chat messages",
+          "New alerts are highlighted until you have seen them",
+          "Super admins can remove old notifications"
+        ]
+      ],
+      [
+        "Accounts and roles",
+        "users",
+        [
+          "Three roles: member, admin and super admin",
+          "Super admins create accounts, choose who is an admin, reset passwords and delete accounts",
+          "Admins manage the people on the board, each with their own colour",
+          "Everyone can change their own password and upload a profile photo",
+          "Passwords are hashed with SHA-256 before they are saved"
+        ]
+      ],
+      [
+        "Built with",
+        "code",
+        [
+          "A single HTML file with plain JavaScript, no framework",
+          "Firebase Realtime Database, so every change shows up for the whole team within seconds",
+          "A phone layout with a bottom bar, a floating add button and a slide-out menu",
+          "Light and dark themes"
+        ]
+      ]
+    ],
+    "file": "apps/team-task-tracker.html"
+  },
+  {
+    "id": "installment-calendar",
+    "title": "Installment Calendar",
+    "kind": "Personal Finance App",
+    "url": "dafreta.dev/apps/installment-calendar",
+    "desc": "A budget planner that knows when payday is. It puts every installment, bill and salary deduction on a calendar, projects your cash on hand day by day, and shows the lowest point ahead so you never get caught short.",
+    "feats": [
+      "Day-by-day cash forecast",
+      "Calendar of every due date",
+      "Mark paid and undo",
+      "Works offline with backups"
+    ],
+    "tech": [
+      "HTML",
+      "CSS",
+      "JavaScript",
+      "Local Storage"
+    ],
+    "note": "The demo starts with a made-up budget. Add, edit or pay anything you like; it stays in your browser.",
+    "details": [
+      [
+        "Money coming in",
+        "wallet",
+        [
+          "Salary on a repeating payday, for example every 14 days, worked out from any one known payday",
+          "Salary deductions, such as a salary loan, taken from each payday until it is paid off",
+          "One-time income like a 13th month pay, added on its date",
+          "Cash on hand that you can update at any time"
+        ]
+      ],
+      [
+        "Installments and bills",
+        "card",
+        [
+          "Installments with the price, monthly payment, due day, number of payments and how many are already paid",
+          "Shows the total you will pay and how much more that is than the price",
+          "Ongoing monthly bills, like electricity, with no end date",
+          "Bill groups: several small purchases from one lender, like Atome, paid as one bill",
+          "Lenders and stores with their own logo and colour"
+        ]
+      ],
+      [
+        "Calendar",
+        "calendar",
+        [
+          "A month calendar with every due date, payday and deduction",
+          "Click a payment to mark it paid, or click again to undo",
+          "Payments are tracked in order, so you cannot skip one by mistake",
+          "The cash you will have left at the end of each day",
+          "Month totals: salary, deductions, payments and cash at month end"
+        ]
+      ],
+      [
+        "Forecast",
+        "chart",
+        [
+          "Cash on hand right now, which goes down as you pay",
+          "Your lowest balance ahead, with a warning and the date if you would drop below zero",
+          "What is due this month, the total still to pay, and the month you will be debt-free",
+          "A month-by-month table up to the last payment; tap a month to open it on the calendar"
+        ]
+      ],
+      [
+        "Your data",
+        "shield",
+        [
+          "Saves automatically in your browser, with no account needed",
+          "Back up your data to a file and restore it later",
+          "Save a copy of the app with your data inside that works offline",
+          "Built as a single HTML file with plain JavaScript"
+        ]
+      ],
+      [
+        "On phones",
+        "phone",
+        [
+          "A bottom tab bar: Overview, Expenses, Calendar and Months",
+          "A compact calendar with coloured lines for each payment day, and the full list below",
+          "Large, easy-to-tap buttons on every expense"
+        ]
+      ]
+    ],
+    "file": "apps/installment-calendar.html"
+  }
+]

@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>document.documentElement.dataset.theme='light';(function(){try{localStorage.setItem('__t','1');localStorage.removeItem('__t')}catch(e){var m={},mem={getItem:function(k){return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null},setItem:function(k,v){m[k]=String(v)},removeItem:function(k){delete m[k]},clear:function(){m={}},key:function(i){return Object.keys(m)[i]||null}};try{Object.defineProperty(window,'localStorage',{value:mem,configurable:true})}catch(_){}}})();</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installment Calendar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style id="app-css">
+/* Layout: summary strip on top, then plans + form (left) beside the month calendar (right), then a month-by-month schedule. */
+:root{
+  --bg:#f3f4f1; --surface:#ffffff; --ink:#1b211f; --muted:#5f6a66; --line:#dde1dc;
+  --accent:#1d5f8a; --accent-ink:#ffffff; --accent-soft:#e3edf4;
+  --good:#2f7a4a; --good-soft:#e2f1e6; --bad:#b3362c; --bad-soft:#f8e3e0; --warn:#9a6a00;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#121615; --surface:#1b201f; --ink:#e7ebe8; --muted:#9aa5a0; --line:#2c3331;
+    --accent:#6aaedb; --accent-ink:#0d1a22; --accent-soft:#1d2e3a;
+    --good:#6cc48a; --good-soft:#1c2f23; --bad:#ef8075; --bad-soft:#3a1f1c; --warn:#e0b54a;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121615; --surface:#1b201f; --ink:#e7ebe8; --muted:#9aa5a0; --line:#2c3331;
+  --accent:#6aaedb; --accent-ink:#0d1a22; --accent-soft:#1d2e3a;
+  --good:#6cc48a; --good-soft:#1c2f23; --bad:#ef8075; --bad-soft:#3a1f1c; --warn:#e0b54a;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);}
+.wrap{max-width:1240px;margin:0 auto;padding:24px 20px 48px;display:grid;gap:20px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:30px;font-weight:700}
+h2{font-size:19px;font-weight:700}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px}
+header p{margin:2px 0 0;color:var(--muted)}
+.status{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.status i{width:8px;height:8px;border-radius:50%;background:var(--good);display:inline-block}
+.status.saving i{background:var(--warn)}
+.status.local i{background:var(--muted)}
+
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:2px}
+.tile .lbl{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+.tile .big{font-family:var(--display);font-size:26px;font-weight:700}
+.tile .sub{font-size:13px;color:var(--muted)}
+.tile.alert{border-color:var(--bad);background:var(--bad-soft)}
+
+.main{display:grid;grid-template-columns:minmax(300px,400px) 1fr;gap:20px;align-items:start}
+@media (max-width:900px){.main{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:14px;min-width:0}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+
+.plans{display:grid;gap:10px}
+.plan{border:1px solid var(--line);border-left:5px solid var(--c);border-radius:8px;padding:10px 12px;display:grid;gap:8px}
+.plan.done{opacity:.7}
+.plan-top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.plan-name{font-weight:600}
+.plan-meta{font-size:13px;color:var(--muted)}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.bar>span{display:block;height:100%;background:var(--c)}
+.plan-stats{display:flex;justify-content:space-between;font-size:13px;gap:8px;flex-wrap:wrap}
+.plan-actions{display:flex;gap:6px;flex-wrap:wrap}
+.plan-actions .danger{margin-left:auto}
+
+button{font:inherit;font-size:13px;font-weight:500;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:5px 10px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible,input:focus-visible,.chip:focus-visible,.sched-row:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.danger{color:var(--bad)}
+button.danger.armed{background:var(--bad);color:var(--surface);border-color:var(--bad)}
+button:disabled{opacity:.45;cursor:not-allowed}
+
+form{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:14px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fgrid .full{grid-column:1/-1}
+label{display:grid;gap:4px;font-size:13px;font-weight:500}
+label small{font-weight:400;color:var(--muted)}
+input{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:100%;min-width:0}
+.calc{font-size:13px;color:var(--muted);background:var(--bg);border-radius:6px;padding:8px 10px}
+.form-actions{display:flex;gap:8px;justify-content:flex-end}
+
+.cal-nav{display:flex;gap:6px;align-items:center}
+.cal-title{font-family:var(--display);font-size:22px;font-weight:700;min-width:180px}
+.cal-scroll{overflow-x:auto}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(78px,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line);min-width:560px}
+.dow{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;padding:6px 8px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg)}
+.day{min-height:96px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:5px;display:flex;flex-direction:column;gap:4px}
+.day.out{background:var(--bg)}
+.day.out .dn{opacity:.4}
+.dn{font-size:12px;font-weight:600;color:var(--muted)}
+.day.today .dn{background:var(--accent);color:var(--accent-ink);border-radius:10px;padding:0 7px;align-self:flex-start}
+.chip{display:grid;font-size:12px;line-height:1.3;padding:3px 6px;border-radius:5px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--c);cursor:pointer;text-align:left;color:var(--ink)}
+.chip .cn{font-weight:600;overflow-wrap:anywhere}
+.chip.paid{background:var(--good-soft);border-color:var(--good-soft);border-left-color:var(--c)}
+.chip.paid .ca::after{content:" paid";color:var(--good);font-weight:600}
+.chip.overdue{background:var(--bad-soft);border-color:var(--bad)}
+.chip.overdue .ca::after{content:" overdue";color:var(--bad);font-weight:600}
+
+.month-foot{display:flex;flex-wrap:wrap;gap:18px;font-size:14px}
+.month-foot b{font-family:var(--display);font-size:18px}
+.mlist{display:grid;gap:6px}
+.mrow{display:grid;grid-template-columns:76px 1fr auto auto;gap:10px;align-items:center;font-size:14px;padding:6px 8px;border-radius:6px;background:var(--bg)}
+.mrow>span:first-child{white-space:nowrap}
+.mrow .dot{width:10px;height:10px;border-radius:50%;background:var(--c);display:inline-block;margin-right:6px}
+.pill{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;border-radius:10px;padding:2px 8px;background:var(--accent-soft);color:var(--accent)}
+.pill.paid{background:var(--good-soft);color:var(--good)}
+.pill.overdue{background:var(--bad-soft);color:var(--bad)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted)}
+
+.sched{display:grid;gap:4px}
+.sched-row{display:grid;grid-template-columns:110px 1fr 120px 70px;gap:12px;align-items:center;padding:6px 8px;border-radius:6px;cursor:pointer;font-size:14px}
+.sched-row:hover{background:var(--bg)}
+.sched-row.cur{background:var(--accent-soft)}
+.sched-row.viewing{outline:1px solid var(--accent)}
+.sbar{height:14px;background:var(--line);border-radius:3px;position:relative;overflow:hidden}
+.sbar span{position:absolute;inset:0 auto 0 0;background:var(--accent);border-radius:3px}
+.sbar span.p{background:var(--good)}
+.sched-head{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:600;cursor:default}
+.sched-head:hover{background:none}
+@media (max-width:560px){
+  .sched-row{grid-template-columns:84px 1fr 96px;}
+  .sched-row .cnt{display:none}
+  .fgrid{grid-template-columns:1fr}
+  .mrow{grid-template-columns:52px 1fr auto}
+  .mrow .pill{display:none}
+}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
+.toast.show{opacity:1}
+@media (prefers-reduced-motion: reduce){.toast{transition:none}}
+.empty{color:var(--muted);font-size:14px;padding:10px 0}
+
+/* Income, budget and running balance */
+.tiles{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.tile.good{border-color:var(--good);background:var(--good-soft)}
+.side{display:grid;gap:20px;min-width:0}
+.inc-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:8px;background:var(--bg)}
+.inc-row .k{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
+.inc-row .v{font-family:var(--display);font-size:20px;font-weight:700}
+.inc-row .s{font-size:13px;color:var(--muted)}
+.ded{border:1px dashed var(--line);border-radius:8px;padding:10px 12px;display:grid;gap:6px}
+.chip.income{background:var(--good-soft);border-color:var(--good-soft);border-left-color:var(--good);cursor:default}
+.chip.income .ca{color:var(--good);font-weight:600}
+.chip.deduct{border-style:dashed;border-left-style:solid;border-left-color:var(--muted);cursor:default}
+.bal{margin-top:auto;font-size:11px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.bal.neg{color:var(--bad);font-weight:600}
+.neg{color:var(--bad)}
+.sched-row{grid-template-columns:100px 1fr 1fr 1fr}
+.sched-row>*:not(:first-child){text-align:right}
+@media (max-width:560px){ .sched-row{grid-template-columns:76px 1fr 1fr} .sched-row .th{display:none} }
+/* Lender tint: a light wash of the brand color; text stays in the ink color for contrast */
+.plan{background:color-mix(in srgb, var(--c) 9%, var(--surface))}
+.chip.branded:not(.paid):not(.overdue){background:color-mix(in srgb, var(--c) 14%, var(--surface));border-color:color-mix(in srgb, var(--c) 35%, var(--line))}
+.mrow.branded{background:color-mix(in srgb, var(--c) 10%, var(--bg))}
+.brand{display:inline-flex;align-items:center;gap:4px;vertical-align:middle;margin-right:6px;padding:1px 7px 1px 3px;border-radius:999px;font-size:11px;font-weight:600;line-height:18px;background:color-mix(in srgb, var(--bc) 22%, var(--surface));border:1px solid color-mix(in srgb, var(--bc) 50%, var(--line));color:var(--ink)}
+.brand:not(:has(img)){padding-left:7px}
+.brand img{height:16px;width:auto;max-width:40px;border-radius:3px;display:block;background:#fff}
+.brand.sm{font-size:10px;line-height:15px;margin-right:4px}
+.brand.sm img{height:13px}
+.chip .brand.sm span{display:none}
+.chip .brand.sm:not(:has(img)) span{display:inline}
+.brands{display:grid;gap:8px}
+.brand-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;border-left:5px solid var(--bc);background:color-mix(in srgb, var(--bc) 9%, var(--surface))}
+.brand-logo{width:56px;height:32px;display:flex;align-items:center;justify-content:center;font-size:11px;background:var(--surface);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.brand-logo img{max-height:28px;max-width:52px}
+.brand-name{width:auto;flex:1 1 110px;font-weight:600}
+input[type=color]{width:40px;height:32px;padding:2px;cursor:pointer;flex:none}
+.filebtn{display:inline-flex;align-items:center;font-size:13px;font-weight:500;border-radius:6px;border:1px solid var(--line);background:var(--surface);padding:5px 10px;cursor:pointer}
+.filebtn:hover{border-color:var(--accent)}
+.filebtn:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.filebtn input{position:absolute;width:1px;height:1px;opacity:0}
+select{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:100%}
+/* Lender logo watermark: faint, top right, behind the text */
+.has-logo{position:relative;isolation:isolate;overflow:hidden}
+.has-logo::after{content:"";position:absolute;top:6px;right:8px;width:38%;height:56px;background:var(--logo) no-repeat right top / contain;opacity:.14;mix-blend-mode:multiply;pointer-events:none;z-index:-1}
+.chip.has-logo::after{top:3px;right:3px;width:55%;height:26px;opacity:.16}
+.mrow.has-logo::after{top:50%;transform:translateY(-50%);right:auto;left:40%;width:90px;height:26px;background-position:center}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .has-logo::after{mix-blend-mode:normal;opacity:.1} }
+:root[data-theme="dark"] .has-logo::after{mix-blend-mode:normal;opacity:.1}
+/* Bill groups (SPayLater): item list inside the card */
+.gitems summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--accent);padding:2px 0}
+.gitems[open] summary{margin-bottom:6px}
+.gitem{display:grid;grid-template-columns:1fr auto auto auto;gap:4px 10px;align-items:center;font-size:13px;padding:6px 0;border-top:1px solid color-mix(in srgb, var(--c) 20%, var(--line))}
+.gitem.done{opacity:.6}
+.gitem .gbtns{grid-column:1/-1;display:flex;gap:6px}
+.gitem .gbtns button{padding:2px 8px;font-size:12px}
+label.check{display:flex;align-items:center;gap:8px;font-weight:500;align-self:end;padding-bottom:8px}
+label.check input{width:auto}
+/* Offline app: backup controls in the header */
+.head-right{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.backup{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+@media (max-width:560px){ .head-right{align-items:flex-start} .backup{justify-content:flex-start} }
+
+/* ================= Portfolio skin: modern, light, readable ================= */
+:root,:root[data-theme="light"]{
+  --bg:#f4f5fa; --surface:#ffffff; --ink:#0f172a; --muted:#64708a; --line:#e6e8f0;
+  --accent:#4f46e5; --accent-ink:#ffffff; --accent-soft:#eef0ff;
+  --good:#0e9f6e; --good-soft:#e6f6ef; --bad:#dc3b33; --bad-soft:#fdecea; --warn:#d97706;
+  --soft:#f7f8fc;
+  --shadow:0 1px 2px rgba(16,24,40,.04),0 10px 30px -18px rgba(16,24,40,.16);
+  color-scheme:light;
+}
+body{background:radial-gradient(1200px 500px at 85% -10%,#e9e8ff 0,transparent 60%),radial-gradient(900px 420px at -10% 0,#e4f3ff 0,transparent 55%),var(--bg);background-attachment:fixed;-webkit-font-smoothing:antialiased;color:var(--ink)}
+.wrap{max-width:1320px;padding:30px 28px 64px;gap:22px}
+header h1{font-size:32px;letter-spacing:-.025em;color:var(--ink)}
+header p{font-size:14px}
+.status{padding:6px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-weight:500;box-shadow:var(--shadow)}
+
+/* buttons + inputs */
+button{border-radius:10px;padding:7px 12px;font-weight:600;font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--ink);transition:background .15s,border-color .15s,box-shadow .15s,transform .15s}
+button:hover{border-color:#c9cde0;background:var(--soft)}
+button:active{transform:translateY(1px)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 6px 16px -8px rgba(79,70,229,.8)}
+button.primary:hover{background:#4338ca;border-color:#4338ca}
+button.danger{color:var(--bad);background:transparent;border-color:transparent}
+button.danger:hover{background:var(--bad-soft);border-color:transparent}
+button.danger.armed{background:var(--bad);color:#fff}
+button:disabled{opacity:.4}
+input,select{border-radius:10px;padding:9px 11px;background:var(--surface);border:1px solid var(--line)}
+input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+label{color:var(--ink)}
+.calc{background:var(--soft);border-radius:10px;padding:10px 12px}
+.filebtn{border-radius:10px;padding:7px 12px;font-weight:600}
+
+/* summary tiles */
+.tiles{grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+.tile{position:relative;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 18px;gap:4px;box-shadow:var(--shadow);align-content:start}
+.tile .lbl{font-size:11px;letter-spacing:.08em;color:var(--muted)}
+.tile .big{font-size:24px;letter-spacing:-.025em;line-height:1.15;white-space:nowrap;color:var(--ink)}
+.tile .sub{font-size:12.5px;line-height:1.45}
+.tiles .tile:first-child{background:linear-gradient(140deg,#4f46e5 0%,#7c3aed 100%);border:0;color:#fff;box-shadow:0 18px 40px -18px rgba(79,70,229,.75)}
+.tiles .tile:first-child::after{content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.12)}
+.tiles .tile:first-child .lbl,.tiles .tile:first-child .sub{color:rgba(255,255,255,.8)}
+.tiles .tile:first-child .big{color:#fff}
+.tile.good,.tile.alert{background:var(--surface);border-color:var(--line)}
+.tile.good::before,.tile.alert::before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:var(--good)}
+.tile.alert::before{background:var(--bad)}
+.tile.good .big{color:var(--good)}
+.tile.alert .big{color:var(--bad)}
+@media (max-width:1220px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* layout */
+.main{grid-template-columns:minmax(0,1fr) 340px;gap:22px}
+@media (max-width:1060px){.main{grid-template-columns:1fr}}
+.panel{border:1px solid var(--line);border-radius:22px;padding:22px;gap:16px;box-shadow:var(--shadow);background:var(--surface)}
+.panel h2{font-size:19px;letter-spacing:-.015em}
+.panel-head .muted{font-size:13px}
+
+/* income column */
+.side .panel{gap:12px}
+.inc-row{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.inc-row .k{font-size:11px;letter-spacing:.08em}
+.inc-row .v{font-size:21px;letter-spacing:-.02em}
+.inc-row .s{font-size:12.5px;line-height:1.45}
+.ded{border:1px dashed #d4d8e5;border-radius:14px;background:var(--surface)}
+
+/* lender badges */
+.brand{display:inline-flex;align-items:center;gap:6px;margin:0;padding:3px 9px;border-radius:8px;font-size:11px;font-weight:700;line-height:18px;background:var(--surface);border:1px solid var(--line);color:var(--ink);vertical-align:middle}
+.brand.has-img{padding:4px 8px;background:#fff}
+.brand img{display:block;height:15px;width:auto;max-width:90px;border-radius:0;background:none}
+.brand.sm{padding:0;border:0;background:none;margin-right:4px}
+.brand.sm img{width:14px;height:14px;max-width:none;object-fit:contain}
+.has-logo::after{display:none!important}
+
+/* expenses */
+.plans{grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:14px}
+.plan{position:relative;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-left:1px solid var(--line);border-radius:18px;padding:16px 16px 14px;gap:10px;align-content:start;transition:box-shadow .2s,transform .2s}
+.plan:hover{box-shadow:0 14px 30px -20px rgba(16,24,40,.35);transform:translateY(-1px)}
+.plan::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--c)}
+.plan.done{opacity:.6}
+.plan-top{align-items:flex-start}
+.plan-name{display:flex;flex-direction:column;align-items:flex-start;gap:8px;font-weight:700;font-size:15px;line-height:1.3;min-width:0}
+.plan-top>.num{font-weight:700;white-space:nowrap;padding:4px 9px;border-radius:999px;background:color-mix(in srgb,var(--c) 10%,#fff);font-size:13px}
+.plan-meta{font-size:12.5px;line-height:1.5}
+.bar{height:7px;border-radius:999px;background:#eef0f6}
+.bar>span{border-radius:999px}
+.plan-stats{font-size:12.5px}
+.plan-actions{gap:6px;padding-top:10px;border-top:1px solid var(--line);margin-top:2px}
+.plan-actions button{padding:6px 10px;font-size:12.5px}
+.gitems summary{color:var(--accent)}
+.gitem{border-top-color:var(--line)}
+.plans-foot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:22px;align-items:start;padding-top:20px;border-top:1px solid var(--line)}
+.plans-foot form{border:0;padding:0;align-content:start}
+.lenders{display:grid;gap:12px;align-content:start}
+.brands{gap:10px}
+.brand-row{background:var(--soft);border:1px solid var(--line);border-left:4px solid var(--bc);border-radius:14px;padding:10px 12px}
+.brand-logo{width:84px;height:36px;border-radius:10px;background:#fff;border-color:var(--line)}
+.brand-logo img{max-height:22px;max-width:72px}
+.brand-name{background:#fff}
+@media (max-width:900px){.plans-foot{grid-template-columns:1fr}}
+
+/* calendar */
+.cal-title{font-size:22px;letter-spacing:-.02em}
+.cal-nav button{padding:7px 12px}
+.cal{border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:620px}
+.dow{background:var(--soft);font-size:11px;letter-spacing:.08em;padding:9px 10px;border-color:var(--line)}
+.day{min-height:108px;padding:7px 6px;gap:4px;border-color:var(--line);background:var(--surface)}
+.day.out{background:#fafbfd}
+.dn{font-size:12px;font-weight:700;color:var(--muted)}
+.day.today{background:#f6f6ff}
+.day.today .dn{background:var(--accent);color:#fff;border-radius:999px;padding:1px 8px}
+.chip{border:0;border-radius:8px;padding:5px 7px 5px 9px;font-size:11.5px;line-height:1.3;color:var(--ink);background:color-mix(in srgb,var(--c) 9%,#fff);box-shadow:inset 3px 0 0 var(--c);gap:1px}
+.chip.branded:not(.paid):not(.overdue){background:color-mix(in srgb,var(--c) 9%,#fff);border:0}
+.chip .cn{display:flex;align-items:center;gap:4px;font-weight:700}
+.chip .ca{color:var(--muted)}
+.chip.paid{background:#f2f4f7;box-shadow:inset 3px 0 0 #b8c0cc}
+.chip.paid .cn{color:#5f6b7d}
+.chip.paid .ca::after{content:" ✓";color:var(--good)}
+.chip.overdue{background:var(--bad-soft);box-shadow:inset 3px 0 0 var(--bad)}
+.chip.income{background:var(--good-soft);box-shadow:inset 3px 0 0 var(--good)}
+.chip.income .ca{color:var(--good)}
+.chip.deduct{background:#f6f7f9;border:0;box-shadow:inset 3px 0 0 #98a2b3}
+.chip:hover{filter:brightness(.97)}
+.bal{font-size:10.5px;font-weight:600}
+.legend{font-size:12.5px}
+.month-foot{gap:10px}
+.month-foot>span{padding:8px 12px;border-radius:12px;background:var(--soft);border:1px solid var(--line);font-size:13px}
+.month-foot b{font-size:16px}
+.mlist{gap:6px}
+.mrow{border-radius:12px;padding:9px 12px;background:var(--soft);border:1px solid var(--line)}
+.mrow.branded{background:color-mix(in srgb,var(--c) 6%,#fff)}
+.mrow .dot{background:var(--c)}
+.pill{border-radius:999px;padding:3px 9px;font-size:10.5px}
+
+/* month by month */
+.sched{gap:4px}
+.sched-row{border-radius:12px;padding:10px 12px}
+.sched-row:hover{background:var(--soft)}
+.sched-row.cur{background:var(--accent-soft)}
+.sched-row.viewing{outline:1.5px solid var(--accent)}
+.sched-head{padding-bottom:6px}
+
+/* ================= phones: an app with a bottom tab bar ================= */
+[data-tab]{display:contents}
+.tabbar{display:none}
+@media (max-width:560px){
+  body{padding-bottom:calc(92px + env(safe-area-inset-bottom));background:var(--bg)}
+  .wrap{padding:18px 14px 24px;gap:14px}
+  header{align-items:flex-start}
+  header h1{font-size:24px}
+  header p{font-size:13px}
+  .head-right{display:none}
+  body[data-tab="home"] [data-tab]:not([data-tab="home"]),
+  body[data-tab="bills"] [data-tab]:not([data-tab="bills"]),
+  body[data-tab="cal"] [data-tab]:not([data-tab="cal"]),
+  body[data-tab="months"] [data-tab]:not([data-tab="months"]){display:none}
+  .main{gap:14px}
+  .tiles{grid-template-columns:1fr 1fr;gap:10px}
+  .tiles .tile:first-child{grid-column:1/-1;padding:20px 20px 18px;border-radius:22px}
+  .tiles .tile:first-child .big{font-size:34px}
+  .tile{padding:13px 14px;border-radius:16px}
+  .tile .big{font-size:19px}
+  .tile .sub{font-size:11.5px}
+  .tile .lbl{font-size:10px}
+  .panel{padding:16px;border-radius:20px;gap:14px}
+  .panel h2{font-size:18px}
+  .plans{grid-template-columns:1fr;gap:12px}
+  .plan-actions{flex-wrap:nowrap}
+  .plan-actions button{flex:1;padding:9px 6px}
+  .plan-actions .danger{flex:0 0 auto}
+  .fgrid{grid-template-columns:1fr}
+  .tabbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:50;
+    padding:6px;border-radius:22px;background:rgba(255,255,255,.86);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
+    border:1px solid rgba(15,23,42,.06);box-shadow:0 16px 36px -12px rgba(15,23,42,.28)}
+  .tabbar button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 6px;border-radius:16px;font-size:11px;font-weight:700;color:var(--muted);-webkit-tap-highlight-color:transparent;transition:background .2s,color .2s}
+  .tabbar svg{width:21px;height:21px}
+  .tabbar button.on{color:var(--accent);background:var(--accent-soft)}
+  .toast{bottom:calc(100px + env(safe-area-inset-bottom));border-radius:14px}
+  /* calendar becomes a compact month view with coloured bars; the list underneath has the details */
+  .cal-scroll{overflow:visible}
+  .cal{min-width:0;grid-template-columns:repeat(7,1fr);border-radius:14px}
+  .dow{font-size:10px;padding:7px 0;text-align:center;letter-spacing:.04em}
+  .day{min-height:56px;padding:5px 3px;gap:3px;align-items:stretch}
+  .day .dn{font-size:12px;text-align:center;align-self:center!important}
+  .day .bal{display:none}
+  .chip{font-size:0!important;padding:0!important;height:5px;min-height:0;border-radius:4px;border:0!important;background:var(--c)!important;box-shadow:none!important;overflow:hidden}
+  .chip *{display:none!important}
+  .chip.income{background:var(--good)!important}
+  .chip.deduct{background:#98a2b3!important}
+  .chip.paid{opacity:.35}
+  .cal-title{font-size:20px;min-width:0}
+  .legend{display:none}
+  .month-foot{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .month-foot>span{font-size:12px;display:grid;gap:2px}
+  .mrow{grid-template-columns:58px 1fr auto;padding:11px 12px;font-size:13.5px}
+  .mrow .pill{display:none}
+  .sched-row{grid-template-columns:76px 1fr 1fr;font-size:13px;padding:11px 10px}
+  .sched-row .th{display:none}
+  .plans-foot{gap:18px}
+  .brand-row{gap:6px}
+}
+/* tidy-ups */
+.plan-actions{flex-wrap:nowrap}
+.plan-actions button{white-space:nowrap}
+.brand-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.brand-row .brand-name{flex:1 1 calc(100% - 150px);min-width:0}
+.brand-row .filebtn{margin-left:92px}
+.brand-row button.danger{margin-left:auto}
+@media (max-width:560px){
+  .tiles .tile:last-child{grid-column:1/-1}
+  .brand-row .filebtn{margin-left:0}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="application/json" id="state">{}</script>
+<script>
+/* Portfolio demo data: a fictional budget, generated around today's date so it never looks stale. */
+(function(){
+  var L={"unionbank": {"logo": "data:image/webp;base64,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", "icon": "data:image/webp;base64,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"}, "atome": {"logo": "data:image/webp;base64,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", "icon": "data:image/webp;base64,UklGRiAEAABXRUJQVlA4WAoAAAAQAAAAPwAAPwAAQUxQSM0DAAAB8IZtkyFp27btEVFz2rZt27Zt27Zt27Zt27ps25ipiNh/TFbVLNUX/kbEBOD/XZVBG3TFwrOLDpLhs8dgA2TYjbkGbGBUp/p18MtxVAalwrWsax4LGxDDsuHM+OtsogNi79FJ58OwgTDsx5oknRvCBkBlut9HjIr87gQq/TPcSmfReRqsd4ZV0lnO+Oe8oj0TrT5lE51Pw3pmOJw1Wzq3hPVKZaY/RbaJ/PEkKn0y3Etna+cFqHpkWJvO9hnDC8N6Izru153ofKVHhhPoLEeW6NwJ1hOVOf4W2dAy8heTi/TD8CidxeBn388o0HkFrBeGjegsey68IetSTc4O7YHoBN/NKNW8CXiOIySz5p+3H1L00HAGncWI306jMucfOeI1+eaC6KXKvP+MLDn3RqVY+Wckf3fiEKpeGJ6hs+h8Ww1QTHPAuXvNCCgAiLYeC8NWdDb40jAAitEm6KPoJD/OKDmvhGG0VFWlGC0qiyzachHpVuECOouRv5xCpdC2wiXpWR7hObAuhoWHI0vOXWDoOoR9mSwHvxxPpNsrdBadr4qh6xA2CU9msa6Xg6GjYSc6ixkji6DTENb6ZybLNU9EhY6iU/wio+S8CBXaS4X1/sFg2fmSmHQxXEFnMfjDKUzamWC3YQbLwZ/PIIqOhqXcWXbuCzNpoYZxLiSD5QxfDYZO+habMn+8L4DKVESsUmCFd+nJxuA+qNC1wl50tn57y3HRvOhNQWdzzetRoavq1L+JaJNOfnPhhnNNNsn0Kxz6UpDBlsH3xjfpYriBNdtHkBz+4+/+RpKebO08HtbBsEI4O0cdJJm1Jztm/G0O0Q72IceAZGYmx9L5KKyV4SA6y+nZprNnic6NYC1UZvhDZANJH6tINkd+dwKVJsMddBaDnx/3N6bnGISTd/wio0DnGbAGw+p0lp3rYt67SNaercKTfG8D7EMvZfxzXtGC6NDnTc77MQ6wzF3/IOl17RHudU2S7+0kqPQdeoHOZ2AFw1GsWcz488yiqsBcx7/9L7b9/rWrAjDD0t5A51YwACqz/CWyVPNIGABVALNvdcb9L3/48VtPXrvfcuMBMACGq+ilyB9PogIYHqCz6PxsSAWjtRK0N8No0Sl+mVGg8wIYDOvR2ZCrwtCsVpkCYlVlgkbDLvRSxvDCMB3v24yS83YYuoqgq8mr9AKdr8BwAmsWI34/vWinMTQsOuJZSOcOmOcvHlmseSAMPaxwEessevxkijfY8h1T9FF00h+y5e2rrtC4/MrTQnoBwawrL79C40oYREFrayu9gVpLxf/8AFZQOCAsAAAAcAMAnQEqQABAAD49Ho5FIiGhEQQAIAPEtIAACBupqAK8QtyAAP7+BtAAAAA="}, "shopee": {"logo": "data:image/webp;base64,UklGRq4XAABXRUJQVlA4WAoAAAAQAAAAxwAAPwAAQUxQSKMLAAAB8Ib/nyE727b96v+vmbVie8W7bdu2zejYstu2bdv7Hie7gt32vgc7gt1WuHq6q+v3YrqrJ9mPNa8jYgJQSwU2ufGjv+Mlc0cd2QEQ1OlGsNEkR3qXkpx9gkLrMyO40NM5Zsbkm4Oh9ZhR8zDTCvnFY9ffMWU+GfGXtaF1mMU9rKQcv5kAQNO58xnxt0GQuksxjJU0HQFArRVgpU8Y8aOymjpLzIDFLuZBsIpqU0KnTxnxQmidpXiEES9EGfkWA/9xblGTkbpKMKiS+M/EmgCUMIIRr4StqywuZMR9YRFqpDyb/vtWMPWUwQfkdw3GBMHiPFa4JbSOEvRpTnkPLMLVrONjfz5svaM2sMFuzwqPKzXa8JJt/ys5yjbY0Lqk4IGscA3U8A3yHdS9G48ceULuSSeMpuPVJ5x4QsETT5hF/npC4MgTDm+oRyL+Jw+FrT/iJDgl6ZIaetInoc3u+HrkH3ou84771yM//zd2gdYfc2rnva9Zyi1qIaoqJkhVpUX5nGlNXJKS9EmS1sRzvULGIteqyWlx36lJ6kkmzY4kXVoDchVImALot8lO263bCwA0a8OddloZpgWZUgtHvnHqFisMWHGLIY98T7pCnvGAAoKe5364hCQXfHLLtgIABvIDOQnagoylK+Q4fUfkdzzobdZgYU+YEMVxv5E+9T71JD8+HDAG+pVzY1qUx4qlfKk9gN5b7LL54DIAc8Sf3hf5s2OQ4moyIllxJBmTr3U0Av2GHNui3FUo9TPbGKz69D8ko5m3bgzoD0zDUv7YKkQxnLHjRyPXH7DcpkOf+ZcumdeuRbq2GLcHtltIps6T5LhV7qZjka8lQNBroUt4gSC76aIFXA9qWqALi6T8wpiufzD2JH2aeMb0LPQZAi3OZMSbIFZE1Cqw0k4waIlOKZLwTmAYY+Y7Fnd8ByZPMNmn87uIINsoIGiRhhS7CLgxTQLoazEZkgfMIN+FQaAoWqZDmBa5zuBExiE1dBwLDfmcnAEJyWyJ9izi+CpMr3+ZLI2Ej8HmKSb6ON0I5doZETE1ELVWJcRYq1WiqmKKGVFr1RQzaq0Vk7UtfRh9ZSWDXZbQOb8U7gqxOJ4RZ/SEqqlJWVGtGmbUINNoXqaxyLYmzCiy1YQZi2xrqjZmUceXUcI6r5F0ztfq2hBj2sxlzDm7AlA1RcYJ0Gb5tVZoCxgJEACDdjn6qB37AUaqDAbsvc92ZQCDt91z+xUF0BABsOrexxy8URtAQxRoXP+gY/ZdQwABsKYrQsc7AGC3MfNJOl+bC0Kg2CxmhZx8YGcAKmHPYtdnfnB0P43aHZAchRz1ZkSSi6ceAAgAi8vIZnQ86+OYpJt+cS9onqI04uOUJL+7vgmap+h++RxWf3FqKyiwfDN9ATqObQKAvsdP9aSrySlBUOzyL5OY/PWpAzoCKiFvPEXSJY7kiwOgGYqV3yLTxPskJV/qB6260LnvD59HusQljvztaGiWYuX3SOd8mpC/HwjNUuz2I5mk3iXk5+tA0TS/GB1/v2Agqte9t5nO12BIGBQrvUiyQvKnm1cDNC8lnWO1i/nzmhAAgo3+YkRySTPJCr9fGQKLi5gkZMTsiLwMWiVY8w9GJBclZEQOh1YpDiUj0i0iGXHBptBuf9SAjlz45M6NALDqKNIXcTy4ABTY8ZmFZFoh44cGQfN8TE467YhTxntG/LGHCMT0+4MRf7ts0779trx+PiPO7SImg2nCr87bZq0tT/+MLuZJUMBI528ZcdbINXqvcPArdI7bQQHFBi5NOO3gFXqvMXIWK/yjj7T7sRb0Ccmvrt8EAI6PvS+0OzQMYoABJ72ZkHHKf46D5qT8ZnNUbzSTFT4FheAFRnyxDzKXf5cRH4FmeMfrWqPans8kSVY1AsU9jPhIa2SewtjPbW0MpPQpKzwDma3vY8SnUJ7NtAakdynJV7ZFCbsnzoel3KYQoApg5ZPeJSPyKmhGkv7UF7YaPb9NY66FErZihW+XUFIRLaHDTB/71dFQ5Xg5YFXUCk5ihc9BBYPjmK8ZbSyVSg0NOJMVDoG12I8Rr0NDQ6lUalSMZpKua6bXiGSaePIaNOIcujDPDWsAiDUAdvmIScyRsFUxD0YZ1WXsxQqvQSMe9UllZVhklrCFj3kdGnERI34IK6g2JbxMF/VFGWczqQxC4Kv0r0MUE7yfg8CG31Lejg9qR9I53gxt/IFpELk6pAYAxBqU72GSLmmC0W/IHxvEZBixc8k3YUpzyIlQ5AreJz9ACRexmYfBItuaHVjhoWjACz5dMip/zKjpnvO7Aq1/pv/x2dGjskc/8ys5A6/RLQX6mJsD9zIJ8XSDawXAGoxmxLOhVS9BkK0YR84uoWmJ5+nG5llzPflbW4OL6OKBkByDzv94XgFrZjFluEvc2sDghJ7hiVuAF5YOE383zGlFFvdeClAzsNn5SZCqMdCAJ8nvGrGCczwGITib/LcbcBH5Z0eYADubvAtS/rYQyc2A1VhLjCqUujDnxwInF/m7M0yQCYPBR+T7QNXYoKfIbxvR1JzyNBNiriN/a2dwEf2inkGtfyZvhJVZ9L9OmTolcPLUh9oLBif0X06dNiVw8pSr8AiTME/6NCTmjTDXFvm5TQFokbfJN2vVgPJccgI0T/Au+RFKuIgVbiWaI7J6GvMENOAFz09Q2KD1z+QdKHxnAcdRF5JJmuMc1wbepAtJOccGGdMVIgEiHf9J/RPQmnxXNnjcJ9FKsFklbOZj3oBGXMRmPoZSThnXM+a6aMCZrHAnNEhuCVBAMc67+b20JNlaAhTXhqV+dnfsPJ1kUp2Sp8KsHHuGTUeo4oy/jgZUxQAw1uJKRhyyFLZlhW9YlMSIltBuuo+5FhpwEZM03R5lMTBSxjrNif9MjWBAlPjZXVBSMUasYNV+MLDYixHHASUxxqgFNm5jcFGY42MQtBr+EbM/3xcNGEMX5Pg+TJ5g3UXkhPUAQAQATmbi5ncDatMAxWRGfL4nMge9xYiPQ22V939vBcAAWOcHRjwQFoqbGPHjVZB70OJ3IIDoe6zwqc7IbjyX1wKnhTHlMz0AyLr/u+3J+8/ZugTF6XQs8Aokz+IqxjH9hEP7GQA99pvGtMLTYWvzbRlqBv7NiL9ctGHvps2u/ocRv+smksGE7obVStAVL1nMiOOggJG20xlx8a1bN3Xostrxr9HxTCgEqy5mhd+ft36PDj02OGsWXbIjhheg549D2iK0fCUdi0yA5hlpfS1ZceSSmVNf/uRfMk74nFFTMyPY7F9GJBctJlnhz6tDkEWX0n/zwVcJWeGHHcQAEAz8hrEnF//+N8mK541QQLHTYkYk5/8+n2REHokjitCRc67YtENW3+M/Z8qCCZ8Kqd72PZJxyuqKI++xYgz0S+dGBz3h3NwyDBRrvEe6xPskJacOgiLD//4cGTuSLibHdYKgWtBjDOkTT6aOXHAWBAAU639MOkfSpeS3+wD70hWgdyR/fv2xW296/L2FpGOxe2FDjMLsOfpv5qav7g4YGOgv5MtB48m/GmAAhR3yXkKS0euHAYos/qb7fMDsz48GBNkC7P78Ala7GVcMhEGmojz03ZjVS945oQMEOxUj08Qz16WswY1hgALovvM5D4yfPPGuYasBYgDA3DNt6lmQgNOmTXtQqyAAVtxr6JDdBgMQ5P3ZCdjotHuffuDsLRTGIN8I0Ge7I4Yfu/vKAihyBcDyux0z/Kgd+gNQYEumxUh6lyRJ4jxrmPDSIjAqCDSKpW8U2UaRmfFHBzXIVYSrINcKAo0i11gDYG36mizNxJ9aCIBRa1XUWkG+iEiQiEgOAFFrVZCbA6PWqrVqUFjUWqtiUFTUWquCzHZ/pOmy5bg5tNh/PQD/ZYsbGS1TFb6vgnrESMfp9G7Z9fx7NdQnMOj5XMJleOpqENQnMMBKex+0rO6zBiCoV2AEy7IR1C+AqF1WVfB/2eIS8q//Cy2+xRnOfd/2PwYAVlA4IOQLAABQMQCdASrIAEAAPj0YikOiIaEXuuVUIAPEtgigKN34qvhnoA/WQQ+gwdOFavtf5N/kZ8p9R/ln32/KTn+jB9hv7f7rve//afyx+QH6D/1XuAfpP/qv7r+OncW8wH8d/oP/G/1vu4/6T1HegB/Jv7d/2faX/4HsF/3f/lewB/Kf8t/9PZh/2H/n/1vwL/tL+13wE/zX+6/+v2APQA9ADsVf7h1ovEGvwNz9m8uF0ne/dTKTlycvr/+99gD+T/2n1Wf7nxp/VHsC/zP+3+l37GP3E9jX9gydmIe63UNKW8KfvKGZEu9OYftsEnwtocjcVhm3Rlnm2pzG66tv5PFcMv2V5evAN0KySzUpBLPl3NU2xTGAubq+xviJdP3Xl3nXjbn+Uu+Q0ugZHeTaURFFQUZs7gFo2poeAhHtujOMfQ3Z5iG7BHXRdnRJk+STuCe/tbsF0X8Ki1BLAavL8mk9K732zLVnRfnb+3bo+35wSvxKUvnFMbN5bJUbw3xwRH8FvgnguTPvZzBi33KvarUtAi9hOfKQAP77ztvC2crn9dZE7rloD1vQzk+T4skhdkRkhxpMOoQxd72mdj6OvA94g2Uin2EkLWhJyvTZf23V6eg/PLK0CJ+uQvQPgH40+Ff5yeQHEz/ejQtWepgbD0eH/Bjb4uUAD+H2Fs3P20GKGmNMHEior/Zcm63WilfB64ViW6EO7Cxb6MEVKP77XmX3l/9vpxowT3YzfFpA5v7Dkdp0nrROTf3a6hSllBph5fUEHkBWsEHxYasH5G7ziL8f7xT92/tt+aAJLSTn+j6X4vtoAiU4VHACjC5XFuIGME1hTbQHTq0rufMAJCNjC5/GYf6I/2DbL0np92U2YOmSh/QJKzKAcvDYgsQjb/wzh5v1tF+EBrd2KjigA7EnM+P9Pj6VBsgAAA4JpsoedYECg+Ew8FTFNpmZUOGdp3E7o/aVDnVBFsYtK9PXYH6p4fzSkhTYiCjSV3/Qhwq4Lb9VWuKf+CWBNJ4lAOMsvyUycfVg4cmpBCE1zLx2dzIZB8p0QNwzrGI/xOi/qH+KWsby0Dx4lTpCtOvHDlV4XiTSxgXMH7y5b/NIvBApPCVXyD2QDe13KeUJHtsFlLfLEAbR9K1drOf7Uz6w/be44e86ErystEUYjsA/EmSmrgXNUVwHwxy6ayQOQuUcYFvpV29cV9PNJ1u+E6LJkniwsWH4IherQkuPTQ0NaQaXE+FsMnwi6KpxWXb2ZnyyMbP5/KzLB0JxpOm8t1BpukcGoyHQ6YVad/XQa41TBRt6bz+HyDZLciSWEq+p45E1ul7ucOvdPNhRRZDMHeksy539mrcxTD2osEbQrrOd3c3yr3vPyWjN5X73ey18SH59NpSbkQBtWZIbVWPWp3LkFE1RyENXsEmHoYLKNguOfunlKcvi7XUkhwjIdJn6Z2Iwf39PSHE+MpEy4dW2bD+eJdU//9COv/7Bjc3s0O1+y6BB7AzjjMnM3X3OVFV522/rVLHwUp3MT7hnkzez+UmFqS7MzOVPSDu9ERm38YVGzjMAgsh5nifSPPFwU3SaRTxnP0WZQOcJA1Ygh4OH4Tx1QNQ/hHFP3K/8SyP//6xI/BJ//0a8zuPb6XKdPJqgH51qPbWfRAaOcqx3Z9SNyCEDVBNms2XJq0Uhv+jg5npATWmDU+JOv4dwxZDU++7Pk9Aqf/1b9mgeGhgzedO/xovDl4ag+AqYQRg54f3ru2KHlddK8VoSmyQQZwe3GyoyHEyGLM97DgISGRkxO9EgigLqVtDXFvkIAQwAnlukiwvgDgPsx3c/NGS7ReYPNNj2E0IBIumWgipnYTKMvlZeM4C3F67veM+/1PDPAJKHj4dLEDKDhk8DLOXa5Vbd+6h+C1spMbRVJXDvgeZ1JmKkyv+JuS2eC88HWlmGQoAxiWz7JE8S4cJqebKk0Z4Yk9IEjKMe23lj93b5hto/Ra3F4SPzxnMBHExnbL1yBBIhn389/RUt7/5iV56KaK6QAdm+FZRIGo7U434Z3c+gMFKYkxu3FHb7VVu2rFr4+OFakW+++GNrHQ5J41iFiEk+klfvJuy/ouGSRFZWWxPSGBamy+FHsesY1lYJewAh78ixjvPsIcMGzAsUwdRSxw0OYFiWJuvt0PkJjQl3UJwIvVgA4WupW+Cs569hooH5C53zM4GP7z2WsaLr9oxggxiAGAIeQMDB14Zy2n2IqGXnqhJoPITEl1pOFgXagGEEDaiyiBNvgTmaat+fA/8zQZAKW6lN69MnsrYOr0NQ/kAWWzSJCSlpl9H1WlHZTsnieeEK59g9Ki3V/DEbj9KhqYNQJuaXg2g/oV36wMfkMc3PF9aAr5MDezRZhGPNKkVvaVg/I9oqEBLC/PlPoVB2drQhMG/cfJB5s4ux2dpFLLVQQG/3Yl0hG7XQZeAY21fqhKrGFtityKGusRGKfcLHhrsnYUotlhluXjaO6m3YMUbpiwUnQwhJTzvjVquLsbmKufTod+SCT4CMdxWH9+/pXABaatqe2pB518tDPNpTbHb8jczj8XyJcFDKiIpEcnyyNhm02l+OQ/Fq8Rdd7XqwLe1ufXB52DmIeT3FAeGknB2JRZADiYJ2WuYNu4Oww9auYeaH744uGc5oldV0gIFZ4pR7oyCMfb+TfuLPOWbrmkkmOdOtqhlt8K1V9z4Sydax/ILYCs/2tRttG1HesbJra4JBw4NjGqe3k0Xx+Su0CGKIUgvczf1XqX3hn3CW4vKTH69c1xM9gtbevZdJejXtKpLOjXuAPQAC1GikaEb1Fb71NP6T3iYl78r/97mRkFu7RiFapAAsrLpk6bLkDBoBE7CNVU94snbg0+uV8x+4/Hqe9IVr+EjN6doudkvUNcCSm3vzqm+lks1oTMHENSRB296xttOuI3OXKOaGdaFvkocuon6wT90DYhmxKAeU0B4EWAFfkdVG/hGYq2o42S8DK7sigOzIh0j55aAmF3NgfZc4IyoCNsqwMkUbgiMUZ81paGkCHND+zdZP/1nGlIiW7jQ7KFfFlST2BVCft7YLom6efW8G7X08Yc3cPFpL+m6BEljEOc6TU+Cdpu4cXTYh1VRrGxvnxRWZxJMSUeLVvKar+5m+HdqsFxhcICzOj9XVffIuOPRpA6NgATcgJnu2RP8ERLb0myRK9UR6MuFSDmJnkOHObH/4ZMsy8opc/obheJNt20IKoQYRjh51HsbZzxE9h1c5Sp+1vnPIPXo+2b6jUbDNcGn0GXR3tKuHOP0l/MxbfMcT+IF/r5CBgPEs5iCbGP2Yh3sJh2bg60AKIvRs4HOCSP/7WiiESgt7QQvuaK6ZMLrikxwwTOBaQQl5DoSNghj+rZcthCXTB4hf5nTS/E3/q3PRSX5cfh7vOkpkMHo9NFwZeiRTgnVyWmZPwgFDjUuz/GDs+u4M3XOqmADidUeKa6d6E3yjiQqVJ8qYpRHkvD0QEnCmmPG0CLuT2S9tgCwANjBMiU00atvfKk+7Kuq0V4YZZjZge2IzS9t3IAhJ6DyAchiWi41aKsPEBR08dbwwcwouZcKXeyArdhwbBMCfSSmagmifPC6DiJHJgLxvOOkkhajwD1LXaUN50m0Li2I1435XiQfONJklsqosfpd1tf6wc6svFuxy8GLWtHLBicgTqOC2zm6Qw/hvl3xY5tmMBDi0VgPOD2hV3vrFmGX0MpE52Npu9XerPlhDN0AyEAHd8PEUH75/F6jRRMfAviPOu4wXX47+GtUCL33/xhKwSwz7MFmOUPOpwuuoc27tCULraAgmSwHpO4FmyGNH0df/2I8B3dj6vpINl4Wu0tMvyDLbjDIMYsyZnl0bofHsYqAZ5j35KApugzmLr1kcPCSaLgwDNlgpfbaAjEZAciQ6KxvzfKPkj2iamRhDhINTdlZUukFdYVcRRRkCYwp2qFwQ/RBcQ9XK1QRf5qiH2hNNLqxyCa/giCQOfBqkQCCkfMvK+FmsFmCJ9xNDbPPKIdLhEUYlmy58tXnTnJ0Jp4HIwEBp/2kGP9QGTSyxpZt41acFlC2J5ORCi5c/ltRLp4AAAA==", "icon": "data:image/webp;base64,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"}};
+  var pad=function(n){return String(n).padStart(2,'0')};
+  var key=function(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+  var t=new Date(), today=new Date(t.getFullYear(),t.getMonth(),t.getDate());
+  var add=function(d,n){var x=new Date(d);x.setDate(x.getDate()+n);return x};
+  var ym=function(off){var d=new Date(today.getFullYear(),today.getMonth()+off,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)};
+  var nextDue=function(day){return ym(today.getDate()<=day?0:1)};
+  var payday=add(today,(5-today.getDay()+7)%7||7);
+  var plan=function(id,brand,name,total,monthly,day,terms,paid,color,extra){
+    var p={id:id,brand:brand,name:name,total:total,monthly:monthly,day:day,terms:terms,paid:paid,nextDue:nextDue(day),color:color};
+    for(var k in extra||{})p[k]=extra[k];return p};
+  var atome=function(id,name,monthly,terms,paid){return plan(id,'atome',name,0,monthly,5,terms,paid,0,{group:'Atome'})};
+  var state={
+    currency:'₱', updatedAt:0,
+    income:{amount:18500, anchor:key(payday), every:14},
+    budget:{amount:12400, asOf:key(add(today,-2))}, budgetLog:[],
+    brands:[{id:'shopee',name:'Shopee',color:'#EE4D2D',logo:L.shopee.logo,icon:L.shopee.icon},
+            {id:'unionbank',name:'UnionBank',color:'#F39C12',logo:L.unionbank.logo,icon:L.unionbank.icon},
+            {id:'atome',name:'Atome',color:'#1F2937',logo:L.atome.logo,icon:L.atome.icon}],
+    extras:[{id:'e1',name:'13th month pay',amount:20000,date:key(new Date(today.getFullYear(),today.getMonth()+1,20))}],
+    deductions:[{id:'d1',name:'Salary loan',amount:1500,total:12,first:key(add(payday,-14*4))}],
+    plans:[
+      plan('p1','shopee','Phone installment',24000,2150,4,12,3,0),
+      plan('p2','shopee','Laptop installment',54000,4800,18,12,5,1),
+      plan('p3','unionbank','Personal loan',0,3950,15,24,9,2),
+      plan('p4','shopee','Sofa set',18000,1580,24,12,1,3),
+      plan('p5','unionbank','Credit card installment',0,1200,8,6,2,4),
+      atome('s1','Running shoes',412.5,6,2), atome('s2','Air fryer',287.4,12,4), atome('s3','Desk lamp',96.2,3,1),
+      atome('s4','Wireless headphones',352.8,12,6), atome('s5','Skincare set',68.9,6,1),
+      plan('p8','','Electricity bill',0,3200,21,0,0,7,{recurring:true})
+    ]
+  };
+  document.getElementById('state').textContent=JSON.stringify(state);
+})();
+</script>
+<script id="app-js">
+(function(){
+const CSS = document.getElementById('app-css').textContent;
+const JS = document.getElementById('app-js').textContent;
+const FONT = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">';
+const LS_KEY = 'installment-calendar-demo';
+const COLORS = ['#2b7bb9','#d1762a','#3a9a5b','#a64ca6','#c9a227','#d0455b','#2aa3a3','#7a6bd1'];
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MSHORT = MONTHS.map(m=>m.slice(0,3));
+const DAYMS = 864e5;
+
+let state = JSON.parse(document.getElementById('state').textContent);
+try{
+  const ls = JSON.parse(localStorage.getItem(LS_KEY)||'null');
+  if(ls && ls.plans && (ls.updatedAt||0) > (state.updatedAt||0)) state = ls;
+}catch(e){}
+state.deductions ||= []; state.budgetLog ||= []; state.extras ||= [];
+if(!state.brands){
+  state.brands = [{id:'shopee',name:'Shopee',color:'#EE4D2D',logo:''},{id:'unionbank',name:'UnionBank',color:'#F28C28',logo:''},{id:'atome',name:'Atome',color:'#E6F03C',logo:''}];
+  state.plans.forEach(p=>{ if(!p.brand){ if(/^UD/i.test(p.name)) p.brand='unionbank'; else if(/atome/i.test(p.name)) p.brand='atome'; else if(/installment/i.test(p.name)) p.brand='shopee'; } });
+}
+state.income ||= {amount:0, anchor:'2026-11-13', every:14};
+state.budget ||= {amount:0, asOf:'2026-11-06'};
+
+const now = new Date();
+const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+const curIdx = now.getFullYear()*12 + now.getMonth();
+let viewIdx = curIdx;
+let editingId = null, armedDelete = null, incomeMode = null;
+let art = null, publishTimer = null, saveMode = 'local';
+const OFFLINE = location.protocol === 'file:';   // opened from a file on this computer
+
+/* ---------- date helpers (day numbers avoid timezone drift) ---------- */
+const dnOf = d => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())/DAYMS);
+const fromDn = n => { const u = new Date(n*DAYMS); return new Date(u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate()); };
+const parseD = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const dKey = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const todayDn = dnOf(today);
+const ymToIdx = s => { const [y,m] = s.split('-').map(Number); return y*12 + (m-1); };
+const idxToYm = i => `${Math.floor(i/12)}-${String(i%12+1).padStart(2,'0')}`;
+const idxLabel = (i, short) => `${(short?MSHORT:MONTHS)[i%12]} ${Math.floor(i/12)}`;
+const daysIn = (y,m) => new Date(y, m+1, 0).getDate();
+const monthStartDn = i => dnOf(new Date(Math.floor(i/12), i%12, 1));
+const monthEndDn = i => dnOf(new Date(Math.floor(i/12), i%12+1, 0));
+const dueDateAt = (p, idx) => { const y=Math.floor(idx/12), m=idx%12; return new Date(y, m, Math.min(p.day, daysIn(y,m))); };
+const money = n => { n = Math.round((+n||0)*100)/100; return (n<0?'−':'') + (state.currency||'₱') + Math.abs(n).toLocaleString('en-PH',{minimumFractionDigits: n%1?2:0, maximumFractionDigits:2}); };
+const fmtDate = d => `${MSHORT[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+const fmtShort = d => `${MSHORT[d.getMonth()]} ${d.getDate()}`;
+const esc = s => String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ordinal = n => n + (n%100>=11&&n%100<=13?'th':({1:'st',2:'nd',3:'rd'}[n%10]||'th'));
+const firstIdx = p => ymToIdx(p.nextDue) - p.paid;
+const T = p => p.recurring ? 1e6 : p.terms;                   // ongoing bills never run out
+const lastIdx  = p => firstIdx(p) + T(p) - 1;
+const fixed = () => state.plans.filter(p=>!p.recurring);
+const termLabel = p => p.recurring ? `#${p.paid}` : `${p.paid}/${p.terms}`;
+const kLabel = it => it.p.recurring ? '' : ` · ${it.k}/${it.p.terms}`;
+const defaultNextDue = day => idxToYm(today.getDate() <= day ? curIdx : curIdx+1);
+const byId = id => state.plans.find(p=>p.id===id);
+const brandOf = p => p && p.brand ? state.brands.find(b=>b.id===p.brand) : null;
+const colorOf = p => { const b = brandOf(p); return b ? b.color : COLORS[p.color % COLORS.length]; };
+const brandBadge = (p, small) => { const b = brandOf(p); if(!b) return '';
+  const src = small ? (b.icon || b.logo) : b.logo;
+  return src ? `<span class="brand${small?' sm':''} has-img" style="--bc:${b.color}"><img src="${src}" alt="${esc(b.name)}"></span>`
+             : `<span class="brand${small?' sm':''}" style="--bc:${b.color}"><span>${esc(b.name)}</span></span>`; };
+const wm = p => ({cls:'', css:''});
+
+/* ---------- salary + deductions ---------- */
+const every = () => Math.max(1, +state.income.every || 14);
+const anchorDn = () => dnOf(parseD(state.income.anchor));
+function paydaysBetween(a, b){ // inclusive day numbers
+  const e = every(), an = anchorDn(), out = [];
+  let d = an + Math.ceil((a - an)/e)*e;
+  for(; d <= b; d += e) out.push(d);
+  return out;
+}
+const nextPaydayDn = from => paydaysBetween(from, from + every())[0];
+function deductionsOn(dn){
+  return state.deductions.map(x=>{
+    const n = (dn - dnOf(parseD(x.first)))/every() + 1;
+    return (Number.isInteger(n) && n>=1 && n<=x.total) ? {x, n} : null;
+  }).filter(Boolean);
+}
+const dedDone = x => paydaysBetween(dnOf(parseD(x.first)), todayDn).length > x.total ? x.total : paydaysBetween(dnOf(parseD(x.first)), todayDn).length;
+const dedLastDn = x => dnOf(parseD(x.first)) + (x.total-1)*every();
+const extrasOn = dn => state.extras.filter(e=>dnOf(parseD(e.date))===dn);
+const extrasBetween = (a,b) => state.extras.filter(e=>{const d=dnOf(parseD(e.date)); return d>=a && d<=b;});
+const netPay = dn => state.income.amount - deductionsOn(dn).reduce((s,d)=>s+d.x.amount,0);
+
+/* ---------- installments ---------- */
+function installmentIn(p, idx){
+  const k = idx - firstIdx(p) + 1;
+  if(k < 1 || k > T(p)) return null;
+  const date = dueDateAt(p, idx);
+  const status = k <= p.paid ? 'paid' : (date < today ? 'overdue' : (k === p.paid+1 ? 'next' : 'upcoming'));
+  return {p, k, date, status, amount:p.monthly};
+}
+const monthItems = idx => state.plans.map(p=>installmentIn(p,idx)).filter(Boolean).sort((a,b)=>a.date-b.date);
+
+/* ---------- running balance ----------
+   Starts from the cash on hand entered on budget.asOf.
+   Adds every salary after that date (minus payroll deductions) and subtracts every unpaid installment.
+   Overdue unpaid installments are taken out on the budget date. */
+function horizonDn(){
+  let h = Math.max(todayDn + 62, monthEndDn(viewIdx), monthEndDn(curIdx+1));
+  fixed().forEach(p=>{ h = Math.max(h, monthEndDn(lastIdx(p))); });
+  state.deductions.forEach(x=>{ h = Math.max(h, dedLastDn(x)); });
+  state.extras.forEach(e=>{ h = Math.max(h, dnOf(parseD(e.date))); });
+  return h;
+}
+function projection(){
+  const start = dnOf(parseD(state.budget.asOf)), end = horizonDn();
+  const ev = [];
+  paydaysBetween(start+1, end).forEach(d=>ev.push({dn:d, amt:netPay(d)}));
+  extrasBetween(start+1, end).forEach(e=>ev.push({dn:dnOf(parseD(e.date)), amt:+e.amount}));
+  state.plans.forEach(p=>{
+    for(let k=p.paid+1;k<=T(p);k++){
+      const dn = dnOf(dueDateAt(p, firstIdx(p)+k-1));
+      if(dn > end) break;
+      ev.push({dn:Math.max(dn,start), amt:-p.monthly});
+    }
+  });
+  ev.sort((a,b)=>a.dn-b.dn);
+  const byDay = new Map(); let bal = state.budget.amount, min = {bal, dn:start}, firstNeg = null;
+  ev.forEach(e=>{ bal += e.amt; byDay.set(e.dn, bal); });
+  [...byDay.entries()].forEach(([dn,b])=>{ if(dn>=todayDn){ if(b<min.bal || min.dn<todayDn) min={bal:b,dn}; if(b<0 && !firstNeg) firstNeg={bal:b,dn}; } });
+  const days = [...byDay.keys()];
+  const at = dn => { let b = state.budget.amount; for(const d of days){ if(d>dn) break; b = byDay.get(d); } return b; };
+  return {start, byDay, at, min, firstNeg};
+}
+
+/* ---------- persistence ---------- */
+function buildDoc(){
+  const json = JSON.stringify(state).replace(/</g,'\\u003c');
+  return '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Installment Calendar</title>\n'
+    + FONT + '\n<style id="app-css">' + CSS + '<\/style>\n</head>\n<body>\n<div id="root"></div>\n<div class="toast" id="toast" role="status" aria-live="polite"></div>\n'
+    + '<script type="application/json" id="state">' + json + '<\/script>\n<script id="app-js">' + JS + '<\/script>\n</body>\n</html>\n';
+}
+function save(){
+  state.updatedAt = Date.now();
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){}
+  render();
+  if(art){
+    saveMode = 'saving'; renderStatus();
+    clearTimeout(publishTimer);
+    publishTimer = setTimeout(()=>{
+      art.publish(buildDoc()).then(()=>{ saveMode='saved'; renderStatus(); }).catch(err=>{
+        const code = (err && (err.code||err.message)) || '';
+        if(/not_granted|not_writer/.test(code)){ art=null; saveMode='local'; toast('You can view this tracker but not save changes to it. Changes stay in this browser.'); }
+        else if(!/conflict/.test(code)){ saveMode='local'; toast('Could not save online. Changes are kept in this browser.'); }
+        renderStatus();
+      });
+    }, 1200);
+  }
+}
+if(window.claude && typeof window.claude.use === 'function'){
+  window.claude.use('artifact').then(a=>{ if(a){ art=a; saveMode='saved'; renderStatus(); } }).catch(()=>{});
+}
+
+/* ---------- actions ---------- */
+function payOne(p){
+  if(p.paid >= T(p)) return 0;
+  p.paid++; p.nextDue = idxToYm(ymToIdx(p.nextDue)+1);
+  state.budget.amount -= p.monthly; state.budgetLog.push({id:p.id, k:p.paid, amt:p.monthly});
+  return p.monthly;
+}
+function unpayOne(p){
+  if(p.paid <= 0) return 0;
+  const li = state.budgetLog.findIndex(l=>l.id===p.id && l.k===p.paid);
+  let back = 0;
+  if(li>=0){ back = state.budgetLog[li].amt; state.budget.amount += back; state.budgetLog.splice(li,1); }
+  p.paid--; p.nextDue = idxToYm(ymToIdx(p.nextDue)-1);
+  return back;
+}
+function markNext(id){
+  const p = byId(id); const amt = payOne(p); if(!amt) return;
+  save(); toast(`${p.name}: payment ${p.recurring?'#'+p.paid:p.paid+' of '+p.terms} paid. ${money(amt)} taken from cash on hand.`);
+}
+function undoLast(id){
+  const p = byId(id); if(p.paid<=0) return; const back = unpayOne(p);
+  save(); toast(`${p.name}: payment ${p.paid+1} set back to unpaid.${back?` ${money(back)} returned to cash on hand.`:''}`);
+}
+/* groups: several purchases paid together as one bill (e.g. SPayLater) */
+const groupItems = g => state.plans.filter(p=>p.group===g);
+const groupNames = () => [...new Set(state.plans.filter(p=>p.group).map(p=>p.group))];
+function groupNextIdx(g){ const open = groupItems(g).filter(p=>p.paid<T(p)); return open.length ? Math.min(...open.map(p=>ymToIdx(p.nextDue))) : null; }
+function groupLastPaidIdx(g){ const done = groupItems(g).filter(p=>p.paid>0); return done.length ? Math.max(...done.map(p=>ymToIdx(p.nextDue)-1)) : null; }
+function payGroup(g, idx){
+  if(idx==null) idx = groupNextIdx(g); if(idx==null) return;
+  const due = groupItems(g).filter(p=>p.paid<T(p) && ymToIdx(p.nextDue)===idx);
+  const amt = due.reduce((s,p)=>s+payOne(p),0);
+  save(); toast(`${g} bill for ${fmtDate(dueDateAt(due[0], idx))} paid. ${money(amt)} taken from cash on hand.`);
+}
+function unpayGroup(g){
+  const idx = groupLastPaidIdx(g); if(idx==null) return;
+  const its = groupItems(g).filter(p=>p.paid>0 && ymToIdx(p.nextDue)-1===idx);
+  const back = its.reduce((s,p)=>s+unpayOne(p),0);
+  save(); toast(`${g} bill for ${fmtDate(dueDateAt(its[0], idx))} set back to unpaid.${back?` ${money(back)} returned to cash on hand.`:''}`);
+}
+function toggleGroupChip(g, idx){
+  const its = monthItems(idx).filter(it=>it.p.group===g);
+  if(its.every(it=>it.k===it.p.paid+1)) return payGroup(g, idx);
+  if(its.every(it=>it.k===it.p.paid) && idx===groupLastPaidIdx(g)) return unpayGroup(g);
+  const nx = groupNextIdx(g);
+  toast(nx!=null && idx>nx ? `Pay the ${g} bill for ${idxLabel(nx)} first. Bills are tracked in order.` : `Only the latest paid ${g} bill can be set back to unpaid.`);
+}
+function toggleChip(id, k){
+  const p = byId(id);
+  if(p.group) return toggleGroupChip(p.group, firstIdx(p)+k-1);
+  if(k === p.paid+1) return markNext(id);
+  if(k === p.paid) return undoLast(id);
+  if(k > p.paid) toast(`Mark payment ${p.paid+1} of ${p.name} first. Payments are tracked in order.`);
+  else toast(`Only the latest paid payment (#${p.paid}) can be set back to unpaid.`);
+}
+function download(name, text, type){
+  try{
+    const url = URL.createObjectURL(new Blob([text], {type}));
+    const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(()=>{ URL.revokeObjectURL(url); a.remove(); }, 1000);
+    return true;
+  }catch(e){ toast('Your browser blocked the download.'); return false; }
+}
+const stamp = () => dKey(new Date());
+let toastT;
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'), 3600); }
+
+/* ---------- rendering ---------- */
+const root = document.getElementById('root');
+function renderStatus(){
+  const el = document.getElementById('save-status'); if(!el) return;
+  el.className = 'status ' + (saveMode==='saving'?'saving':saveMode==='local'?'local':'');
+  el.innerHTML = '<i></i>' + (saveMode==='saving'?'Saving…':saveMode==='saved'?'Saved to this page':OFFLINE?'Saved on this computer':'Saved in this browser');
+}
+
+function summary(P){
+  const cashNow = P.at(todayDn);
+  const npd = nextPaydayDn(todayDn+1), npdDate = fromDn(npd), npdNet = netPay(npd);
+  const daysTo = npd - todayDn;
+  const curItems = monthItems(curIdx);
+  const dueThis = curItems.reduce((s,i)=>s+i.amount,0), paidThis = curItems.filter(i=>i.status==='paid').reduce((s,i)=>s+i.amount,0);
+  const remaining = fixed().reduce((s,p)=>s+(p.terms-p.paid)*p.monthly,0);
+  const active = fixed().filter(p=>p.paid<p.terms);
+  const free = active.length ? Math.max(...active.map(lastIdx)) : null;
+  const dedNames = deductionsOn(npd).map(d=>d.x.name).join(', ');
+  let lowTile;
+  if(P.firstNeg){
+    lowTile = `<div class="tile alert"><span class="lbl">Short on cash</span><span class="big num neg">${money(P.firstNeg.bal)}</span><span class="sub">Balance drops below zero on ${fmtDate(fromDn(P.firstNeg.dn))}${P.min.bal<P.firstNeg.bal?`. Lowest: ${money(P.min.bal)} on ${fmtShort(fromDn(P.min.dn))}`:''}</span></div>`;
+  } else {
+    lowTile = `<div class="tile good"><span class="lbl">Lowest balance ahead</span><span class="big num">${money(P.min.bal)}</span><span class="sub">On ${fmtDate(fromDn(P.min.dn))}. You stay above zero.</span></div>`;
+  }
+  return `<section class="tiles">
+    <div class="tile"><span class="lbl">Cash on hand now</span><span class="big num${cashNow<0?' neg':''}">${money(cashNow)}</span><span class="sub">Estimated from ${money(state.budget.amount)} set ${fmtShort(parseD(state.budget.asOf))}</span></div>
+    <div class="tile"><span class="lbl">Next salary</span><span class="big num">+${money(npdNet)}</span><span class="sub">${fmtDate(npdDate)} (${daysTo===1?'tomorrow':'in '+daysTo+' days'})${dedNames?` · after ${esc(dedNames)}`:''}</span></div>
+    ${lowTile}
+    <div class="tile"><span class="lbl">Due in ${MONTHS[curIdx%12]}</span><span class="big num">${money(dueThis)}</span><span class="sub">${money(paidThis)} paid · ${money(dueThis-paidThis)} left</span></div>
+    <div class="tile"><span class="lbl">Total remaining</span><span class="big num">${money(remaining)}</span><span class="sub">${active.length} active ${active.length===1?'installment':'installments'}${state.plans.some(p=>p.recurring)?' · bills not included':''}</span></div>
+    <div class="tile"><span class="lbl">Debt-free after</span><span class="big">${free===null?'Done':idxLabel(free,true)}</span><span class="sub">${free===null?'No payments left':'Last installment month'}</span></div>
+  </section>`;
+}
+
+function incomePanel(){
+  const inc = state.income, npd = fromDn(nextPaydayDn(todayDn+1));
+  const weekday = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][npd.getDay()];
+  const freq = every()===14 ? `every other ${weekday}` : every()===7 ? `every ${weekday}` : `every ${every()} days`;
+  const deds = state.deductions.length ? state.deductions.map(x=>{
+    const done = dedDone(x), last = fromDn(dedLastDn(x));
+    return `<div class="ded">
+      <div class="plan-top"><span class="plan-name">${esc(x.name)}</span><span class="num">−${money(x.amount)} per salary</span></div>
+      <div class="plan-meta num">${done} of ${x.total} deducted · ${x.total-done} left (${money((x.total-done)*x.amount)}) · last on ${fmtDate(last)}</div>
+      <div class="plan-actions"><button data-act="ded-edit" data-id="${x.id}">Edit</button><button class="danger${armedDelete===x.id?' armed':''}" data-act="ded-del" data-id="${x.id}">${armedDelete===x.id?'Confirm delete':'Delete'}</button></div>
+    </div>`; }).join('') : '<p class="empty">No salary deductions.</p>';
+
+  const extras = [...state.extras].sort((a,b)=>a.date<b.date?-1:1);
+  const extraList = extras.length ? extras.map(e=>{ const past = dnOf(parseD(e.date)) < todayDn;
+    return `<div class="ded"><div class="plan-top"><span class="plan-name">${esc(e.name)}</span><span class="num" style="color:var(--good)">+${money(e.amount)}</span></div>
+      <div class="plan-meta">${fmtDate(parseD(e.date))}${past?' · received':''}</div>
+      <div class="plan-actions"><button data-act="ext-edit" data-id="${e.id}">Edit</button><button class="danger${armedDelete===e.id?' armed':''}" data-act="ext-del" data-id="${e.id}">${armedDelete===e.id?'Confirm delete':'Delete'}</button></div></div>`; }).join('')
+    : '<p class="empty">No one-time income added.</p>';
+  let form = '';
+  if(incomeMode && incomeMode.startsWith('ext')){
+    const e = incomeMode==='ext-new' ? null : state.extras.find(x=>x.id===incomeMode.slice(4));
+    form = `<form id="ext-form" novalidate><h3 style="font-size:16px">${e?'Edit one-time income':'Add one-time income'}</h3><div class="fgrid">
+      <label class="full" for="e-name">Name<input id="e-name" value="${e?esc(e.name):''}" placeholder="e.g. 13th month pay"></label>
+      <label for="e-amt">Amount<input id="e-amt" type="number" min="0" step="0.01" value="${e?e.amount:''}"></label>
+      <label for="e-date">Date received<input id="e-date" type="date" value="${e?e.date:''}"></label>
+      </div><div class="form-actions"><button type="button" data-act="inc-cancel">Cancel</button><button type="submit" class="primary">${e?'Save changes':'Add income'}</button></div></form>`;
+  } else if(incomeMode==='salary'){
+    form = `<form id="salary-form" novalidate><h3 style="font-size:16px">Edit salary</h3><div class="fgrid">
+      <label for="s-amt">Salary per payday<input id="s-amt" type="number" min="0" step="0.01" value="${inc.amount}"></label>
+      <label for="s-every">Paid every … days <small>14 = every other week</small><input id="s-every" type="number" min="1" max="31" value="${every()}"></label>
+      <label class="full" for="s-anchor">Any one payday <small>Other paydays are counted from this date</small><input id="s-anchor" type="date" value="${inc.anchor}"></label>
+      </div><div class="form-actions"><button type="button" data-act="inc-cancel">Cancel</button><button type="submit" class="primary">Save salary</button></div></form>`;
+  } else if(incomeMode==='budget'){
+    form = `<form id="budget-form" novalidate><h3 style="font-size:16px">Update cash on hand</h3>
+      <label for="b-amt">How much money do you have right now?<input id="b-amt" type="number" step="0.01" value="${Math.round(P_cache.at(todayDn)*100)/100}"></label>
+      <div class="calc">The balance forecast restarts from this amount as of today, ${fmtShort(today)}.</div>
+      <div class="form-actions"><button type="button" data-act="inc-cancel">Cancel</button><button type="submit" class="primary">Save</button></div></form>`;
+  } else if(incomeMode && incomeMode.startsWith('ded')){
+    const x = incomeMode==='ded-new' ? null : state.deductions.find(d=>d.id===incomeMode.slice(4));
+    const done = x ? dedDone(x) : 0;
+    const nextDn = x ? dnOf(parseD(x.first)) + done*every() : nextPaydayDn(todayDn+1);
+    form = `<form id="ded-form" novalidate><h3 style="font-size:16px">${x?'Edit deduction':'Add a salary deduction'}</h3><div class="fgrid">
+      <label class="full" for="x-name">Name<input id="x-name" value="${x?esc(x.name):''}" placeholder="e.g. Salary loan"></label>
+      <label for="x-amt">Deducted per salary<input id="x-amt" type="number" min="0" step="0.01" value="${x?x.amount:''}"></label>
+      <label for="x-total">Total deductions<input id="x-total" type="number" min="1" value="${x?x.total:''}"></label>
+      <label for="x-done">Already deducted<input id="x-done" type="number" min="0" value="${done}"></label>
+      <label for="x-next">Next deduction <small>A payday</small><input id="x-next" type="date" value="${dKey(fromDn(nextDn))}"></label>
+      </div><div class="form-actions"><button type="button" data-act="inc-cancel">Cancel</button><button type="submit" class="primary">${x?'Save changes':'Add deduction'}</button></div></form>`;
+  }
+
+  return `<section class="panel">
+    <div class="panel-head"><h2>Income and cash</h2></div>
+    <div class="inc-row"><div><div class="k">Salary</div><div class="v num">${money(inc.amount)}</div><div class="s">${freq} · next ${fmtShort(npd)}</div></div><button data-act="salary">Edit</button></div>
+    <div class="inc-row"><div><div class="k">Cash on hand</div><div class="v num">${money(state.budget.amount)}</div><div class="s">Set on ${fmtDate(parseD(state.budget.asOf))}. Paying an installment here takes it out.</div></div><button data-act="budget">Update</button></div>
+    <div class="panel-head"><h3 style="font-size:16px">Deducted from each salary</h3><button data-act="ded-new">Add</button></div>
+    ${deds}
+    <div class="panel-head"><h3 style="font-size:16px">One-time income</h3><button data-act="ext-new">Add</button></div>
+    ${extraList}
+    ${form}
+  </section>`;
+}
+
+function plansPanel(){
+  const cardOf = p => {
+    if(p.recurring){ const w = wm(p), nd = dueDateAt(p, ymToIdx(p.nextDue));
+      return `<div class="plan${w.cls}" style="--c:${colorOf(p)}${w.css}">
+      <div class="plan-top"><span class="plan-name">${brandBadge(p)}${esc(p.name)}</span><span class="num">${money(p.monthly)}/mo</span></div>
+      <div class="plan-meta num">Monthly bill · every ${ordinal(p.day)} · no end date</div>
+      <div class="plan-stats muted num"><span>Next: ${fmtDate(nd)}</span><span>${p.paid} paid here</span></div>
+      <div class="plan-actions">
+        <button class="primary" data-act="pay" data-id="${p.id}">Mark paid</button>
+        <button data-act="undo" data-id="${p.id}" ${p.paid?'':'disabled'}>Undo</button>
+        <button data-act="edit" data-id="${p.id}">Edit</button>
+        <button class="danger${armedDelete===p.id?' armed':''}" data-act="del" data-id="${p.id}">${armedDelete===p.id?'Confirm delete':'Delete'}</button>
+      </div></div>`; }
+    return planCard(p);
+  };
+  const groupCard = g => {
+    const its = groupItems(g), p0 = its[0], w = wm(p0);
+    const nx = groupNextIdx(g), lp = groupLastPaidIdx(g);
+    const nextAmt = nx==null ? 0 : its.filter(p=>p.paid<p.terms && ymToIdx(p.nextDue)===nx).reduce((s,p)=>s+p.monthly,0);
+    const totalAll = its.reduce((s,p)=>s+p.monthly*p.terms,0), paidAll = its.reduce((s,p)=>s+p.monthly*p.paid,0);
+    const end = Math.max(...its.map(lastIdx));
+    const days = [...new Set(its.map(p=>p.day))];
+    return `<div class="plan${nx==null?' done':''}${w.cls}" style="--c:${colorOf(p0)}${w.css}">
+      <div class="plan-top"><span class="plan-name">${brandBadge(p0)}${esc(g)}</span><span class="num">${money(nextAmt)} next</span></div>
+      <div class="plan-meta num">${its.length} items · due every ${days.map(ordinal).join(', ')} · ${money(totalAll)} in all</div>
+      <div class="bar" role="img" aria-label="${money(paidAll)} of ${money(totalAll)} paid"><span style="width:${(paidAll/totalAll*100).toFixed(1)}%"></span></div>
+      <div class="plan-stats num"><span><b>${money(paidAll)}</b> paid</span><span>${nx==null?'Fully paid':'Left '+money(totalAll-paidAll)}</span></div>
+      <div class="plan-stats muted num"><span>${nx==null?'All bills paid':'Next bill: '+fmtDate(dueDateAt(p0, nx))}</span><span>Ends ${idxLabel(end,true)}</span></div>
+      <details class="gitems"><summary>Show the ${its.length} items</summary>
+        ${its.map(p=>`<div class="gitem${p.paid>=p.terms?' done':''}"><span>${esc(p.name)}</span><span class="num">${money(p.monthly)}</span><span class="num muted">${p.paid}/${p.terms}</span><span class="num muted">ends ${idxLabel(lastIdx(p),true)}</span><span class="gbtns"><button data-act="edit" data-id="${p.id}">Edit</button><button class="danger${armedDelete===p.id?' armed':''}" data-act="del" data-id="${p.id}">${armedDelete===p.id?'Confirm':'Delete'}</button></span></div>`).join('')}
+      </details>
+      <div class="plan-actions">
+        <button class="primary" data-act="gpay" data-g="${esc(g)}" ${nx==null?'disabled':''}>Pay next bill</button>
+        <button data-act="gundo" data-g="${esc(g)}" ${lp==null?'disabled':''}>Undo</button>
+      </div></div>`;
+  };
+  const order = []; const seenG = {};
+  state.plans.forEach(p=>{ if(p.group){ if(!seenG[p.group]){ seenG[p.group]=1; order.push(groupCard(p.group)); } } else order.push(cardOf(p)); });
+  const list = order.length ? order.join('') : '<p class="empty">No expenses yet. Add one below.</p>';
+  return plansPanelRest(list);
+}
+function planCard(p){ {
+    const c = colorOf(p), done = p.paid>=p.terms;
+    const payable = p.monthly*p.terms, extra = payable - p.total;
+    const nd = done ? null : dueDateAt(p, ymToIdx(p.nextDue));
+    const w = wm(p);
+    return `<div class="plan${done?' done':''}${w.cls}" style="--c:${c}${w.css}">
+      <div class="plan-top"><span class="plan-name">${brandBadge(p)}${esc(p.name)}</span><span class="num">${money(p.monthly)}/mo</span></div>
+      <div class="plan-meta num">Every ${ordinal(p.day)} · ${p.terms} payments${p.total?` · amount ${money(p.total)} · total payable ${money(payable)}${extra>0?` (+${money(extra)})`:''}`:` · total ${money(payable)}`}</div>
+      <div class="bar" role="img" aria-label="${p.paid} of ${p.terms} paid"><span style="width:${(p.paid/p.terms*100).toFixed(1)}%"></span></div>
+      <div class="plan-stats num"><span><b>${p.paid}/${p.terms}</b> paid · ${p.terms-p.paid} unpaid</span><span>${done?'Fully paid':'Left '+money((p.terms-p.paid)*p.monthly)}</span></div>
+      <div class="plan-stats muted num"><span>${done?'Finished '+idxLabel(lastIdx(p),true):'Next: '+fmtDate(nd)}</span><span>Ends ${idxLabel(lastIdx(p),true)}</span></div>
+      <div class="plan-actions">
+        <button class="primary" data-act="pay" data-id="${p.id}" ${done?'disabled':''}>Mark paid</button>
+        <button data-act="undo" data-id="${p.id}" ${p.paid?'':'disabled'}>Undo</button>
+        <button data-act="edit" data-id="${p.id}">Edit</button>
+        <button class="danger${armedDelete===p.id?' armed':''}" data-act="del" data-id="${p.id}">${armedDelete===p.id?'Confirm':'Delete'}</button>
+      </div>
+    </div>`;} }
+function plansPanelRest(list){
+  const e = editingId ? byId(editingId) : null;
+  const v = e || {name:'',total:'',monthly:'',day:'',terms:12,paid:0,nextDue:'',brand:'',group:'',recurring:false};
+  return `<section class="panel">
+    <div class="panel-head"><h2>Your expenses</h2><span class="muted num">${state.plans.length} items</span></div>
+    <div class="plans">${list}</div>
+    <div class="plans-foot"><div class="lenders">
+    <div class="panel-head"><h3 style="font-size:16px">Lenders and stores</h3><button data-act="brand-new">Add</button></div>
+    <div class="brands">${state.brands.map(b=>`<div class="brand-row" style="--bc:${b.color}">
+      <span class="brand-logo">${b.logo?`<img src="${b.logo}" alt="${esc(b.name)} logo">`:'<span class="muted">No logo</span>'}</span>
+      <input class="brand-name" id="bn-${b.id}" data-brand="${b.id}" value="${esc(b.name)}" aria-label="Name">
+      <input type="color" id="bc-${b.id}" data-brand="${b.id}" value="${b.color}" aria-label="${esc(b.name)} color">
+      <label class="filebtn" for="bl-${b.id}">${b.logo?'Change logo':'Upload logo'}<input type="file" id="bl-${b.id}" data-brand="${b.id}" accept="image/*"></label>
+      ${b.logo?`<button data-act="logo-del" data-id="${b.id}">Remove logo</button>`:''}
+      <button class="danger${armedDelete===b.id?' armed':''}" data-act="brand-del" data-id="${b.id}">${armedDelete===b.id?'Confirm':'Delete'}</button>
+    </div>`).join('') || '<p class="empty">No lenders yet.</p>'}</div></div>
+    <form id="plan-form" novalidate>
+      <h3 style="font-size:16px">${e?'Edit expense':'Add an expense'}</h3>
+      <div class="fgrid">
+        <label for="f-name">Name <input id="f-name" required value="${esc(v.name)}" placeholder="e.g. Phone installment"></label>
+        <label for="f-brand">Lender / store<select id="f-brand"><option value="">None</option>${state.brands.map(b=>`<option value="${b.id}"${v.brand===b.id?' selected':''}>${esc(b.name)}</option>`).join('')}</select></label>
+        <label for="f-total">Amount of the expense <small>Optional. Price before interest</small><input id="f-total" type="number" min="0" step="0.01" inputmode="decimal" value="${v.total||''}" placeholder="13000"></label>
+        <label for="f-monthly">Monthly payment <small>Blank = amount ÷ payments</small><input id="f-monthly" type="number" min="0" step="0.01" inputmode="decimal" value="${v.monthly}" placeholder="1352"></label>
+        <label for="f-day">Due every … of the month <small>1–31</small><input id="f-day" type="number" min="1" max="31" required value="${v.day}" placeholder="4"></label>
+        <label for="f-group">Bill group <small>Optional, e.g. Atome</small><input id="f-group" list="group-list" value="${esc(v.group||'')}"><datalist id="group-list">${groupNames().map(g=>`<option value="${esc(g)}"></option>`).join('')}</datalist></label>
+        <label class="check" for="f-rec"><input id="f-rec" type="checkbox" ${v.recurring?'checked':''}> Ongoing monthly bill (no end date)</label>
+        <label for="f-terms">Number of payments<input id="f-terms" type="number" min="1" max="360" required value="${v.recurring?'':v.terms}" ${v.recurring?'disabled':''}></label>
+        <label for="f-paid">Already paid<input id="f-paid" type="number" min="0" required value="${v.paid}"></label>
+        <label for="f-next">Next unpaid payment month <small>Blank = next due date from today</small><input id="f-next" type="month" value="${v.nextDue}"></label>
+      </div>
+      <div class="calc num" id="f-calc">Fill in the amounts to see the total.</div>
+      <div class="form-actions">
+        ${e?'<button type="button" data-act="cancel">Cancel</button>':''}
+        <button type="submit" class="primary">${e?'Save changes':'Add expense'}</button>
+      </div>
+    </form></div>
+  </section>`;
+}
+
+function mergeGroups(items){
+  const out = [], seen = {};
+  items.forEach(it=>{
+    if(!it.p.group){ out.push(it); return; }
+    const key = it.p.group + '|' + it.date.getDate();
+    if(!seen[key]){ seen[key] = {group:it.p.group, p:it.p, date:it.date, amount:0, parts:[]}; out.push(seen[key]); }
+    seen[key].amount += it.amount; seen[key].parts.push(it);
+  });
+  out.forEach(o=>{ if(o.parts){
+    const st = o.parts.map(x=>x.status);
+    o.status = st.every(x=>x==='paid') ? 'paid' : st.some(x=>x==='overdue') ? 'overdue' : st.some(x=>x==='next') ? 'next' : 'upcoming';
+    o.amount = Math.round(o.amount*100)/100;
+  }});
+  return out;
+}
+const chipHTML = it => it.parts
+  ? `<button class="chip ${it.status} branded${wm(it.p).cls}" style="--c:${colorOf(it.p)}${wm(it.p).css}" data-act="gchip" data-g="${esc(it.group)}" data-i="${it.date.getFullYear()*12+it.date.getMonth()}" title="${esc(it.group)}: ${it.parts.length} items. Click to ${it.status==='paid'?'set unpaid':'mark paid'}."><span class="cn">${brandBadge(it.p,true)}${esc(it.group)}</span><span class="ca num">${money(it.amount)} · ${it.parts.length} items</span></button>`
+  : `<button class="chip ${it.status}${it.p.brand?' branded':''}${wm(it.p).cls}" style="--c:${colorOf(it.p)}${wm(it.p).css}" data-act="chip" data-id="${it.p.id}" data-k="${it.k}" title="${esc(it.p.name)}: payment ${it.k}${it.p.recurring?'':' of '+it.p.terms}. Click to ${it.status==='paid'?'set unpaid':'mark paid'}."><span class="cn">${brandBadge(it.p,true)}${esc(it.p.name)}</span><span class="ca num">${money(it.amount)}${kLabel(it)}</span></button>`;
+function calendarPanel(P){
+  const y = Math.floor(viewIdx/12), m = viewIdx%12;
+  const items = monthItems(viewIdx);
+  const view = mergeGroups(items);
+  const byDay = {};
+  view.forEach(it=>{ (byDay[it.date.getDate()] ||= []).push(it); });
+  const mS = monthStartDn(viewIdx), mE = monthEndDn(viewIdx);
+  const pays = paydaysBetween(mS, mE);
+  const startDow = new Date(y,m,1).getDay(), dim = daysIn(y,m);
+  const prevDim = daysIn(m===0?y-1:y, (m+11)%12);
+  let cells = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<div class="dow">${d}</div>`).join('');
+  const total = Math.ceil((startDow+dim)/7)*7;
+  for(let i=0;i<total;i++){
+    const d = i - startDow + 1;
+    if(d<1 || d>dim){ cells += `<div class="day out"><span class="dn">${d<1?prevDim+d:d-dim}</span></div>`; continue; }
+    const dn = mS + d - 1;
+    const isToday = dn===todayDn;
+    let chips = '';
+    if(pays.includes(dn)){
+      chips += `<div class="chip income"><span class="cn">Salary</span><span class="ca num">+${money(state.income.amount)}</span></div>`;
+      deductionsOn(dn).forEach(({x,n})=>{ chips += `<div class="chip deduct"><span class="cn">${esc(x.name)}</span><span class="ca num">−${money(x.amount)} · ${n}/${x.total}</span></div>`; });
+    }
+    extrasOn(dn).forEach(e=>{ chips += `<div class="chip income"><span class="cn">${esc(e.name)}</span><span class="ca num">+${money(e.amount)}</span></div>`; });
+    chips += (byDay[d]||[]).map(chipHTML).join('');
+    let bal = '';
+    if(P.byDay.has(dn) && dn>=todayDn){ const b = P.byDay.get(dn); bal = `<span class="bal${b<0?' neg':''}" title="Cash left at the end of this day">Left ${money(b)}</span>`; }
+    cells += `<div class="day${isToday?' today':''}"><span class="dn">${d}</span>${chips}${bal}</div>`;
+  }
+  const tot = items.reduce((s,i)=>s+i.amount,0), paid = items.filter(i=>i.status==='paid').reduce((s,i)=>s+i.amount,0);
+  const gross = pays.length*state.income.amount, ded = pays.reduce((s,d)=>s+deductionsOn(d).reduce((a,b)=>a+b.x.amount,0),0);
+  const extraM = extrasBetween(mS, mE).reduce((s,e)=>s+(+e.amount),0);
+  const endBal = mE >= P.start ? P.at(mE) : null;
+  const rows = view.length ? view.map(it=>`<div class="mrow${it.p.brand?' branded':''}${wm(it.p).cls}" style="--c:${colorOf(it.p)}${wm(it.p).css}">
+      <span class="num"><span class="dot"></span>${fmtShort(it.date)}</span>
+      <span>${brandBadge(it.p,true)}${it.parts?`${esc(it.group)} <span class="muted num">· ${it.parts.length} items</span>`:`${esc(it.p.name)}${it.p.recurring?' <span class="muted">· monthly bill</span>':` <span class="muted num">· ${it.k}/${it.p.terms}</span>`}`}</span>
+      <span class="pill ${it.status}">${it.status==='next'?'next up':it.status}</span>
+      <b class="num">${money(it.amount)}</b></div>`).join('') : '<p class="empty">No payments due this month.</p>';
+  return `<section class="panel">
+    <div class="panel-head">
+      <div class="cal-title">${MONTHS[m]} ${y}</div>
+      <div class="cal-nav">
+        <button data-act="prev" aria-label="Previous month">‹ Prev</button>
+        <button data-act="today">This month</button>
+        <button data-act="next" aria-label="Next month">Next ›</button>
+      </div>
+    </div>
+    <div class="cal-scroll"><div class="cal">${cells}</div></div>
+    <div class="legend"><span>Click an installment to mark it paid or unpaid. "Left" is your estimated cash at the end of that day.</span></div>
+    <div class="month-foot num">
+      <span>Salary <b style="color:var(--good)">+${money(gross)}</b></span>
+      ${extraM?`<span>Extra income <b style="color:var(--good)">+${money(extraM)}</b></span>`:''}
+      <span>Deductions <b>−${money(ded)}</b></span>
+      <span>Payments <b>−${money(tot)}</b> <span class="muted">(${money(paid)} paid)</span></span>
+      ${endBal!==null?`<span>Cash at month end <b class="${endBal<0?'neg':''}">${money(endBal)}</b></span>`:''}
+    </div>
+    <div class="mlist">${rows}</div>
+  </section>`;
+}
+
+function schedulePanel(P){
+  if(!state.plans.length) return '';
+  const from = Math.min(curIdx, ...state.plans.filter(p=>p.paid<T(p)).map(p=>ymToIdx(p.nextDue)));
+  const to = Math.max(curIdx, ...fixed().map(lastIdx), ...state.deductions.map(x=>{const d=fromDn(dedLastDn(x)); return d.getFullYear()*12+d.getMonth();}));
+  const rows = [];
+  for(let i=from;i<=to;i++){
+    const it = monthItems(i), pays = paydaysBetween(monthStartDn(i), monthEndDn(i));
+    const extra = extrasBetween(monthStartDn(i), monthEndDn(i)).reduce((s,e)=>s+(+e.amount),0);
+    const net = pays.reduce((s,d)=>s+netPay(d),0) + extra, due = it.reduce((s,x)=>s+x.amount,0);
+    const mE = monthEndDn(i);
+    rows.push({i, net, extra, n:pays.length, due, end: mE>=P.start ? P.at(mE) : null});
+  }
+  return `<section class="panel">
+    <div class="panel-head"><h2>Month by month</h2><span class="muted">Tap a month to open it on the calendar</span></div>
+    <div class="sched">
+      <div class="sched-row sched-head"><span>Month</span><span class="th">Money in</span><span>Payments due</span><span>Cash at month end</span></div>
+      ${rows.map(x=>`<div class="sched-row${x.i===curIdx?' cur':''}${x.i===viewIdx?' viewing':''}" data-act="goto" data-i="${x.i}" tabindex="0" role="button" aria-label="Show ${idxLabel(x.i)} on the calendar">
+        <span class="num">${idxLabel(x.i,true)}</span>
+        <span class="th num">+${money(x.net)} <span class="muted">(${x.n} paydays${x.extra?` + ${money(x.extra)} extra`:''})</span></span>
+        <span class="num">−${money(x.due)}</span>
+        <b class="num${x.end<0?' neg':''}">${x.end===null?'—':money(x.end)}</b></div>`).join('')}
+    </div>
+  </section>`;
+}
+
+let P_cache, mTab='home';
+document.addEventListener('click', ev=>{
+  const b = ev.target.closest('[data-tabgo]');
+  if(b){ mTab=b.dataset.tabgo; document.body.dataset.tab=mTab; document.querySelectorAll('.tabbar button').forEach(x=>x.classList.toggle('on',x===b)); window.scrollTo(0,0); return; }
+  if(matchMedia('(max-width:560px)').matches && ev.target.closest('[data-tab="months"] [data-act="goto"]')){ mTab='cal'; setTimeout(()=>{document.body.dataset.tab='cal';document.querySelectorAll('.tabbar button').forEach(x=>x.classList.toggle('on',x.dataset.tabgo==='cal'));window.scrollTo(0,0)},0); }
+}, true);
+function render(){
+  const P = P_cache = projection();
+  root.innerHTML = `<div class="wrap">
+    <header>
+      <div><h1>Installment Calendar</h1><p>Today is ${fmtDate(today)}</p></div>
+      <div class="head-right">
+        <span class="status" id="save-status"></span>
+        ${OFFLINE?`<div class="backup">
+          <button data-act="backup" title="Download a backup of your data">Back up data</button>
+          <label class="filebtn" for="restore-file">Restore backup<input type="file" id="restore-file" accept=".json,application/json"></label>
+          <button data-act="savecopy" title="Download this app with your current data inside">Save app copy</button>
+        </div>`:''}
+      </div>
+    </header>
+    <div data-tab="home">${summary(P)}</div>
+    <div class="main"><div data-tab="cal">${calendarPanel(P)}</div><div class="side" data-tab="home">${incomePanel()}</div></div>
+    <div data-tab="bills">${plansPanel()}</div>
+    <div data-tab="months">${schedulePanel(P)}</div>
+  </div>
+  <nav class="tabbar" aria-label="Sections">${[['home','Overview','<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>'],['bills','Expenses','<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>'],['cal','Calendar','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'],['months','Months','<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>']].map(([k,l,ic])=>`<button type="button" data-tabgo="${k}" class="${mTab===k?'on':''}" aria-label="${l}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ic}</svg><span>${l}</span></button>`).join('')}</nav>`;
+  document.body.dataset.tab = mTab;
+  renderStatus();
+  wireForms();
+}
+
+function wireForms(){
+  const f = document.getElementById('plan-form');
+  if(f){
+    const calc = () => {
+      f['f-terms'].disabled = f['f-rec'].checked;
+      if(f['f-rec'].checked){ const mo=+f['f-monthly'].value||0; document.getElementById('f-calc').textContent = mo ? `${money(mo)} every month, with no end date` : 'Enter the monthly amount.'; return; }
+      const total=+f['f-total'].value||0, terms=+f['f-terms'].value||0;
+      const monthly = +f['f-monthly'].value || (terms ? total/terms : 0);
+      const paid=+f['f-paid'].value||0, el=document.getElementById('f-calc');
+      if(!monthly||!terms){ el.textContent='Fill in the amounts to see the total.'; return; }
+      const payable=monthly*terms, extra=payable-total;
+      el.textContent = `${money(monthly)} × ${terms} = ${money(payable)} total` + (total && extra>0.005 ? ` (${money(extra)} over the amount)` : '') + ` · ${Math.max(terms-paid,0)} left to pay`;
+    };
+    f.addEventListener('input', calc); calc();
+    f.addEventListener('submit', ev=>{
+      ev.preventDefault();
+      const recurring = f['f-rec'].checked, group = f['f-group'].value.trim();
+      const name=f['f-name'].value.trim(), total=+f['f-total'].value||0, terms=recurring?0:Math.round(+f['f-terms'].value);
+      const day=Math.round(+f['f-day'].value), paid=Math.round(+f['f-paid'].value||0);
+      const monthly=+f['f-monthly'].value || (terms? Math.round(total/terms*100)/100 : 0);
+      if(recurring && !(+f['f-monthly'].value>0)) return toast('Enter the monthly amount of the bill.');
+      if(!name) return toast('Give the expense a name.');
+      if(!(day>=1&&day<=31)) return toast('Due day must be between 1 and 31.');
+      if(!recurring && !(terms>=1)) return toast('Number of payments must be at least 1.');
+      if(paid<0||(!recurring && paid>terms)) return toast(`Already paid must be between 0 and ${terms}.`);
+      if(!(monthly>0)) return toast('Enter a monthly payment or the amount of the expense.');
+      const nextDue = f['f-next'].value || defaultNextDue(day);
+      const brand = f['f-brand'].value;
+      if(editingId){ Object.assign(byId(editingId), {name,total,monthly,day,terms,paid,nextDue,brand,group,recurring}); editingId=null; toast('Changes saved.'); }
+      else {
+        const used = state.plans.map(p=>p.color); let color = 0;
+        while(used.includes(color) && color < COLORS.length) color++;
+        if(color>=COLORS.length) color = state.plans.length % COLORS.length;
+        state.plans.push({id:'p'+Date.now().toString(36), name,total,monthly,day,terms,paid,nextDue,color,brand,group,recurring});
+        viewIdx = ymToIdx(nextDue); toast(`${name} added.`);
+      }
+      save();
+    });
+  }
+  document.querySelectorAll('.brand-row input').forEach(inp=>{
+    const b = state.brands.find(x=>x.id===inp.dataset.brand);
+    if(inp.type==='color') inp.addEventListener('change', ()=>{ b.color = inp.value; save(); });
+    else if(inp.type==='file') inp.addEventListener('change', ()=>{
+      const file = inp.files && inp.files[0]; if(!file) return;
+      const r = new FileReader();
+      r.onload = () => { const img = new Image(); img.onload = () => {
+        const H = 160, scale = Math.min(1, H/img.height, 400/img.width);
+        const c = document.createElement('canvas'); c.width = Math.max(1,Math.round(img.width*scale)); c.height = Math.max(1,Math.round(img.height*scale));
+        c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+        b.logo = c.toDataURL('image/png'); save(); toast(`${b.name} logo added.`);
+      }; img.onerror = () => toast('That file could not be read as an image.'); img.src = r.result; };
+      r.readAsDataURL(file);
+    });
+    else inp.addEventListener('change', ()=>{ const v = inp.value.trim(); if(v){ b.name = v; save(); } });
+  });
+  const rf = document.getElementById('restore-file');
+  if(rf) rf.addEventListener('change', ()=>{
+    const file = rf.files && rf.files[0]; if(!file) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try{
+        const obj = JSON.parse(r.result);
+        if(!obj || !Array.isArray(obj.plans) || !obj.income || !obj.budget) throw new Error('bad');
+        state = obj; state.deductions ||= []; state.budgetLog ||= []; state.extras ||= []; state.brands ||= [];
+        editingId = null; incomeMode = null; save(); toast('Backup restored.');
+      }catch(e){ toast('That file is not an Installment Calendar backup.'); }
+    };
+    r.readAsText(file);
+  });
+  const sf = document.getElementById('salary-form');
+  if(sf) sf.addEventListener('submit', ev=>{
+    ev.preventDefault();
+    const amt=+sf['s-amt'].value, ev2=Math.round(+sf['s-every'].value), an=sf['s-anchor'].value;
+    if(!(amt>=0)) return toast('Enter your salary amount.');
+    if(!(ev2>=1)) return toast('Days between paydays must be at least 1.');
+    if(!an) return toast('Pick one of your paydays.');
+    // keep each deduction's next date aligned to the new paydays
+    const oldNext = state.deductions.map(x=>({x, done:dedDone(x)}));
+    state.income = {amount:amt, anchor:an, every:ev2};
+    const nxt = nextPaydayDn(todayDn+1);
+    oldNext.forEach(({x,done})=>{ x.first = dKey(fromDn(nxt - done*ev2)); });
+    incomeMode=null; save(); toast('Salary saved.');
+  });
+  const bf = document.getElementById('budget-form');
+  if(bf) bf.addEventListener('submit', ev=>{
+    ev.preventDefault();
+    const amt=+bf['b-amt'].value; if(bf['b-amt'].value==='' || isNaN(amt)) return toast('Enter how much money you have now.');
+    state.budget = {amount:amt, asOf:dKey(today)}; state.budgetLog = [];
+    incomeMode=null; save(); toast('Cash on hand updated.');
+  });
+  const ef = document.getElementById('ext-form');
+  if(ef) ef.addEventListener('submit', ev=>{
+    ev.preventDefault();
+    const name=ef['e-name'].value.trim(), amt=+ef['e-amt'].value, date=ef['e-date'].value;
+    if(!name) return toast('Give the income a name.');
+    if(!(amt>0)) return toast('Enter the amount you will receive.');
+    if(!date) return toast('Pick the date you will receive it.');
+    if(incomeMode==='ext-new') state.extras.push({id:'e'+Date.now().toString(36), name, amount:amt, date});
+    else Object.assign(state.extras.find(x=>x.id===incomeMode.slice(4)), {name, amount:amt, date});
+    incomeMode=null; save(); toast(`${name} saved.`);
+  });
+  const xf = document.getElementById('ded-form');
+  if(xf) xf.addEventListener('submit', ev=>{
+    ev.preventDefault();
+    const name=xf['x-name'].value.trim(), amt=+xf['x-amt'].value, total=Math.round(+xf['x-total'].value), done=Math.round(+xf['x-done'].value||0), nx=xf['x-next'].value;
+    if(!name) return toast('Give the deduction a name.');
+    if(!(amt>0)) return toast('Enter the amount taken from each salary.');
+    if(!(total>=1)) return toast('Total deductions must be at least 1.');
+    if(done<0||done>total) return toast(`Already deducted must be between 0 and ${total}.`);
+    if(!nx) return toast('Pick the date of the next deduction.');
+    const nxDn = dnOf(parseD(nx));
+    if(((nxDn - anchorDn()) % every() + every()) % every() !== 0) return toast('The next deduction must fall on a payday.');
+    const first = dKey(fromDn(nxDn - done*every()));
+    if(incomeMode==='ded-new') state.deductions.push({id:'d'+Date.now().toString(36), name, amount:amt, total, first});
+    else Object.assign(state.deductions.find(d=>d.id===incomeMode.slice(4)), {name, amount:amt, total, first});
+    incomeMode=null; save(); toast('Deduction saved.');
+  });
+}
+
+root.addEventListener('click', ev=>{
+  const b = ev.target.closest('[data-act]'); if(!b) return;
+  const act=b.dataset.act, id=b.dataset.id;
+  if(!['del','ded-del','ext-del','brand-del'].includes(act)) armedDelete=null;
+  switch(act){
+    case 'pay': markNext(id); break;
+    case 'undo': undoLast(id); break;
+    case 'chip': toggleChip(id, +b.dataset.k); break;
+    case 'gchip': toggleGroupChip(b.dataset.g, +b.dataset.i); break;
+    case 'gpay': payGroup(b.dataset.g); break;
+    case 'gundo': unpayGroup(b.dataset.g); break;
+    case 'edit': editingId=id; render(); document.getElementById('f-name').focus(); break;
+    case 'cancel': editingId=null; render(); break;
+    case 'del':
+      if(armedDelete===id){ state.plans=state.plans.filter(p=>p.id!==id); state.budgetLog=state.budgetLog.filter(l=>l.id!==id); armedDelete=null; if(editingId===id) editingId=null; save(); toast('Expense deleted.'); }
+      else { armedDelete=id; render(); }
+      break;
+    case 'salary': incomeMode='salary'; render(); document.getElementById('s-amt').focus(); break;
+    case 'budget': incomeMode='budget'; render(); document.getElementById('b-amt').focus(); break;
+    case 'ded-new': incomeMode='ded-new'; render(); document.getElementById('x-name').focus(); break;
+    case 'ded-edit': incomeMode='ded:'+id; render(); document.getElementById('x-name').focus(); break;
+    case 'ded-del':
+      if(armedDelete===id){ state.deductions=state.deductions.filter(d=>d.id!==id); armedDelete=null; if(incomeMode==='ded:'+id) incomeMode=null; save(); toast('Deduction deleted.'); }
+      else { armedDelete=id; render(); }
+      break;
+    case 'ext-new': incomeMode='ext-new'; render(); document.getElementById('e-name').focus(); break;
+    case 'ext-edit': incomeMode='ext:'+id; render(); document.getElementById('e-name').focus(); break;
+    case 'ext-del':
+      if(armedDelete===id){ state.extras=state.extras.filter(e=>e.id!==id); armedDelete=null; if(incomeMode==='ext:'+id) incomeMode=null; save(); toast('Income deleted.'); }
+      else { armedDelete=id; render(); }
+      break;
+    case 'brand-new': { const nb = {id:'b'+Date.now().toString(36), name:'New lender', color:'#5b7fa6', logo:''}; state.brands.push(nb); save(); setTimeout(()=>{ const el=document.getElementById('bn-'+nb.id); if(el){ el.focus(); el.select(); } }); break; }
+    case 'logo-del': { const b = state.brands.find(x=>x.id===id); b.logo=''; save(); break; }
+    case 'brand-del':
+      if(armedDelete===id){ state.brands=state.brands.filter(b=>b.id!==id); state.plans.forEach(p=>{ if(p.brand===id) p.brand=''; }); armedDelete=null; save(); toast('Lender deleted.'); }
+      else { armedDelete=id; render(); }
+      break;
+    case 'inc-cancel': incomeMode=null; render(); break;
+    case 'backup': if(download(`installment-calendar-backup-${stamp()}.json`, JSON.stringify(state, null, 1), 'application/json')) toast('Backup saved to your Downloads folder.'); break;
+    case 'savecopy': if(download('Installment-Calendar.html', buildDoc(), 'text/html')) toast('App copy with your data saved to Downloads. Use it to replace the old file.'); break;
+    case 'prev': viewIdx--; render(); break;
+    case 'next': viewIdx++; render(); break;
+    case 'today': viewIdx=curIdx; render(); break;
+    case 'goto': viewIdx=+b.dataset.i; render(); document.querySelector('.cal-title').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth', block:'start'}); break;
+  }
+});
+root.addEventListener('keydown', ev=>{
+  if((ev.key==='Enter'||ev.key===' ') && ev.target.matches('.sched-row[data-act]')){ ev.preventDefault(); ev.target.click(); }
+});
+
+render();
+})();
+</script>
+</body>
+</html>

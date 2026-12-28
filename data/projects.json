@@ -1,0 +1,66 @@
+[
+  {
+    "id": "pausa-properties",
+    "title": "Pausa Properties — Retreat Homes Website",
+    "tag": "Live Client Website",
+    "desc": "Live client website, designed and built from scratch. A crossfading photo hero under a floating glass header, Airbnb-style property pop-ups with photo galleries, amenities and a full-screen lightbox, and swipe-friendly mobile layouts.",
+    "tech": "HTML5, CSS3, JavaScript, Kajabi",
+    "file": "projects/pausa-properties.html"
+  },
+  {
+    "id": "music360",
+    "title": "Music360 — Music Career Coaching Website",
+    "tag": "Live Client Website",
+    "desc": "Live client website for Music360, a career coaching business for classical musicians, built with my client on Kajabi. I designed and coded the homepage and the glass header with its mega menu and mobile drawer in custom HTML, CSS and JavaScript, plus the tier cards, testimonials and newsletter signup. Tap \"Go to page\" in the preview to visit the live site.",
+    "tech": "Kajabi, HTML5, CSS3, JavaScript (ES6+), Zapier, GA4",
+    "file": "projects/music360.html"
+  },
+  {
+    "id": "concept-still-water",
+    "title": "Still Water — Wellness Retreat Website",
+    "tag": "Concept",
+    "desc": "Unpublished concept. A retreat website with booking flow in mind: a canvas ripple hero that reacts to touch and cursor, side-rail navigation with scroll progress, scroll-lit copy, a line-drawn timeline and swipeable “what’s included” cards on phones.",
+    "tech": "HTML5, CSS3, JavaScript, Canvas API",
+    "file": "projects/still-water.html"
+  },
+  {
+    "id": "concept-casa-solenne",
+    "title": "Casa Solenne — Boutique Hotel Website",
+    "tag": "Concept",
+    "desc": "Unpublished concept. A boutique hotel website built around early reservations: an arch-portal hero with a drifting aurora, full-screen menu, a pinned horizontal story that becomes a swipe carousel on touch, an accordion offer and a sticky “Reserve” bar on phones.",
+    "tech": "HTML5, CSS3, JavaScript, IntersectionObserver",
+    "file": "projects/casa-solenne.html"
+  },
+  {
+    "id": "concept-relay",
+    "title": "Relay — SaaS Beta Launch Page",
+    "tag": "Concept",
+    "desc": "Unpublished concept. A SaaS beta launch page: interactive dot-field hero, text-scramble labels, a bento grid with spotlight and tilt cards, expanding integration panels, segmented team tabs and a floating dock nav that doubles as an app tab bar on phones.",
+    "tech": "HTML5, CSS3, JavaScript, Canvas API",
+    "file": "projects/relay.html"
+  },
+  {
+    "id": "concept-velvet-hour",
+    "title": "Velvet Hour — Bar & Members Club Website",
+    "tag": "Concept",
+    "desc": "Unpublished concept. A venue website with a membership offer: drifting colour orbs, film grain, a variable-weight title that swells under the cursor, converging circles, chapter-progress navigation and swipeable perks on phones.",
+    "tech": "HTML5, CSS3, JavaScript, Variable Fonts",
+    "file": "projects/velvet-hour.html"
+  },
+  {
+    "id": "concept-studies-in-blue",
+    "title": "Studies in Blue — Art Exhibition Website",
+    "tag": "Concept",
+    "desc": "Unpublished concept. An exhibition website with a patron programme: a cobalt disc that inverts the headline, highlighter sweeps, wipe-in rows, curtain photo reveals, a nav that collapses into a button and a sticky “Become a patron” bar on phones.",
+    "tech": "HTML5, CSS3, JavaScript, CSS @property",
+    "file": "projects/studies-in-blue.html"
+  },
+  {
+    "id": "concept-low-frequency",
+    "title": "Low Frequency — Music Festival Website",
+    "tag": "Concept",
+    "desc": "Unpublished concept. A music festival website selling early bird passes: a pluckable string-canvas hero, variable-width type, stacking cards, outline names that fill on scroll, a progress-ring drawer menu and a sticky pass button on phones.",
+    "tech": "HTML5, CSS3, JavaScript, Canvas API",
+    "file": "projects/low-frequency.html"
+  }
+]

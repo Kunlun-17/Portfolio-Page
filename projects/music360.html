@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Music360 | Career coaching for classical musicians</title>
+<style>
+    /* --- CRITICAL CONTAINER BREAKOUTS --- */
+    html, body {
+      margin: 0 !important;
+      padding: 0 !important;
+      overflow-x: hidden !important;
+    }
+
+    .kjb-section, .section, .container, .row, .sizer, 
+    [data-custom-html-block], .custom-html, .custom-code {
+      width: 100% !important;
+      max-width: 100% !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+
+    /* --- BRAND DESIGN TOKENS --- */
+    :root {
+      --brand-sage: #b5cbc7;
+      --brand-sage-hover: #9bb2ae;
+      --dark-charcoal: #1c2d2a;
+      --dark-text: #1c2d2a;
+      --light-text: #ffffff;
+      --white: #ffffff;
+      --font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --transition-smooth: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    body {
+      font-family: var(--font-family);
+      color: var(--dark-text);
+      background-color: var(--white);
+      line-height: 1.5;
+    }
+
+    /* --- SITE HEADER (Increased Transparency & Glassmorphism) --- */
+    .site-header {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      z-index: 9999;
+      /* Reduced opacity from 0.72 to 0.35 for high transparency */
+      background: rgba(22, 38, 33, 0.35) !important;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      transition: var(--transition-smooth);
+    }
+
+    .site-header.scrolled {
+      /* Translucent white scrolled state instead of solid opacity */
+      background: rgba(255, 255, 255, 0.75) !important;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.03);
+    }
+
+    .site-header.scrolled .nav-link, 
+    .site-header.scrolled .dropbtn {
+      color: var(--dark-charcoal) !important;
+      text-shadow: none;
+    }
+
+    .site-header.scrolled .nav-link::after, 
+    .site-header.scrolled .dropbtn::after {
+      background-color: var(--dark-charcoal) !important;
+    }
+
+    .site-header.scrolled .login-icon svg {
+      stroke: var(--dark-charcoal) !important;
+    }
+
+    .nav-container {
+      width: 100% !important;
+      max-width: 100% !important;
+      padding: 0 5%;
+      height: 90px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-sizing: border-box;
+    }
+
+    .logo-link {
+      display: flex;
+      align-items: center;
+      height: 100%;
+    }
+
+    .logo-img {
+      height: 56px; 
+      width: 214px; 
+      object-fit: contain;
+      filter: drop-shadow(0px 2px 4px rgba(0, 0, 0, 0.2));
+    }
+
+    .main-nav {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      height: 100%;
+      margin-left: auto;   
+      margin-right: 32px;  
+    }
+
+    .nav-item {
+      position: relative;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      height: 100%;
+    }
+
+    .nav-link, .dropbtn {
+      text-decoration: none;
+      color: var(--light-text);
+      font-size: 15px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      transition: var(--transition-smooth);
+      height: 100%;
+      position: relative;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+    }
+
+    .nav-link:hover, .dropbtn:hover {
+      color: var(--brand-sage) !important;
+    }
+
+    /* Keep the menu text white on EVERY page. Some Kajabi page templates (like the Store page)
+       color links with their own stronger rule, which turned Home / Resources / About / Contact gray.
+       Anchored to the header's id (#navbar) so these always win; the scrolled (white header) state keeps dark text. */
+    #navbar.site-header .nav-link,
+    #navbar.site-header .nav-link:link,
+    #navbar.site-header .nav-link:visited,
+    #navbar.site-header .dropbtn {
+      color: var(--light-text) !important;
+    }
+    #navbar.site-header .nav-link:hover,
+    #navbar.site-header .dropbtn:hover {
+      color: var(--brand-sage) !important;
+    }
+    #navbar.site-header.scrolled .nav-link,
+    #navbar.site-header.scrolled .nav-link:link,
+    #navbar.site-header.scrolled .nav-link:visited,
+    #navbar.site-header.scrolled .nav-link:hover,
+    #navbar.site-header.scrolled .dropbtn,
+    #navbar.site-header.scrolled .dropbtn:hover {
+      color: var(--dark-charcoal) !important;
+    }
+    /* button and dropdown keep their own dark text on every page too */
+    #navbar .btn-header-cta, #navbar .btn-header-cta:link, #navbar .btn-header-cta:visited, #navbar .btn-header-cta:hover,
+    #navbar .dropdown-content .sub-link, #navbar .dropdown-content .sub-link:visited {
+      color: var(--dark-charcoal) !important;
+    }
+    #navbar .dropdown-content .sub-link:hover { color: var(--brand-sage-hover) !important; }
+    /* phone menu drawer: same protection */
+    #menuDrawer .drawer-link, #menuDrawer .drawer-link:visited,
+    #menuDrawer .drawer-sub-link, #menuDrawer .drawer-sub-link:visited,
+    #menuDrawer .drawer-login, #menuDrawer .drawer-login:visited,
+    #menuDrawer .drawer-cta, #menuDrawer .drawer-cta:visited {
+      color: var(--dark-charcoal) !important;
+    }
+    #menuDrawer .drawer-sub-link:hover { color: var(--brand-sage-hover) !important; }
+
+    .nav-link::after, .dropbtn::after {
+      content: '';
+      position: absolute;
+      bottom: 28px;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background-color: var(--brand-sage);
+      transform: scaleX(0);
+      transform-origin: right;
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .dropbtn::after {
+      width: calc(100% - 18px); 
+    }
+
+    .nav-link:hover::after, .nav-item:hover .dropbtn::after {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+
+    .dropbtn svg {
+      transition: transform 0.3s ease;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4));
+    }
+
+    .nav-item:hover .dropbtn svg {
+      transform: rotate(180deg);
+    }
+
+    /* --- DROPDOWN MEGA-MENU (Translucent Glass Effect) --- */
+    .dropdown-content {
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translate3d(-50%, 10px, 0);
+      width: 820px;
+      background: rgba(255, 255, 255, 0.88) !important;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 12px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      padding: 30px 24px;
+      opacity: 0;
+      visibility: hidden;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+      transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+      z-index: 10000;
+    }
+
+    .nav-item:hover .dropdown-content {
+      opacity: 1;
+      visibility: visible;
+      transform: translate3d(-50%, 0, 0);
+    }
+
+    .dropdown-column {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+    }
+
+    .column-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--dark-charcoal) !important;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1.5px solid rgba(0, 0, 0, 0.08);
+      width: 100%;
+    }
+
+    .column-header svg {
+      color: var(--brand-sage-hover) !important;
+      flex-shrink: 0;
+    }
+
+    .sub-link {
+      text-decoration: none;
+      color: var(--dark-charcoal) !important;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 6px 0;
+      transition: var(--transition-smooth);
+      display: block;
+      width: 100%;
+    }
+
+    .sub-link:hover {
+      color: var(--brand-sage-hover) !important;
+      padding-left: 4px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .login-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      padding: 8px;
+      border-radius: 50%;
+      transition: var(--transition-smooth);
+    }
+
+    .login-icon svg {
+      stroke: var(--light-text);
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
+      transition: var(--transition-smooth);
+    }
+
+    .login-icon:hover {
+      background-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .site-header.scrolled .login-icon:hover {
+      background-color: rgba(0, 0, 0, 0.05);
+    }
+
+    .btn-header-cta {
+      text-decoration: none;
+      background-color: var(--brand-sage);
+      color: var(--dark-charcoal) !important;
+      font-weight: 600;
+      font-size: 14px;
+      padding: 12px 22px;
+      border-radius: 30px;
+      transition: var(--transition-smooth);
+      border: 1px solid transparent;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .btn-header-cta:hover {
+      background-color: var(--white);
+      color: var(--dark-charcoal) !important;
+      box-shadow: 0 4px 18px rgba(255, 255, 255, 0.3);
+      transform: translate3d(0, -1px, 0);
+    }
+
+    .mobile-menu-toggle {
+      display: none;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    @media (max-width: 1024px) {
+      .main-nav {
+        gap: 16px;
+        margin-right: 16px;
+      }
+      .dropdown-content {
+        width: 680px;
+      }
+    }
+
+    /* --- MOBILE DRAWER LAYOUT OVERLAY & WRAPPER --- */
+    .mobile-menu-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(12, 20, 19, 0.35);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 10001;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s;
+    }
+
+    .mobile-drawer {
+      position: fixed;
+      top: 0;
+      right: -320px;
+      width: 320px;
+      height: 100vh;
+      background: rgba(255, 255, 255, 0.92) !important;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      z-index: 10002;
+      box-shadow: -10px 0 30px rgba(0, 0, 0, 0.1);
+      display: flex;
+      flex-direction: column;
+      padding: 30px 24px;
+      box-sizing: border-box;
+      transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      overflow-y: auto;
+    }
+
+    body.mobile-menu-open {
+      overflow: hidden !important;
+    }
+
+    body.mobile-menu-open .mobile-menu-overlay {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    body.mobile-menu-open .mobile-drawer {
+      right: 0;
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 30px;
+    }
+
+    .drawer-logo {
+      height: 38px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .drawer-close-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--dark-charcoal) !important;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .drawer-nav-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .drawer-item {
+      position: relative;
+      width: fit-content;
+    }
+
+    .drawer-link {
+      text-decoration: none;
+      color: var(--dark-charcoal) !important;
+      font-size: 18px;
+      font-weight: 600;
+      transition: var(--transition-smooth);
+      display: inline-block;
+      padding-bottom: 4px;
+      position: relative;
+    }
+
+    .drawer-link::after, .drawer-dropdown-btn::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background-color: var(--brand-sage);
+      transform: scaleX(0);
+      transform-origin: right;
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .drawer-link:hover::after, 
+    .drawer-dropdown-btn:hover::after {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+
+    .drawer-dropdown-btn {
+      background: none;
+      border: none;
+      color: var(--dark-charcoal) !important;
+      font-size: 18px;
+      font-weight: 600;
+      padding: 0 0 4px 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      position: relative;
+      font-family: inherit;
+    }
+
+    .drawer-dropdown-btn svg {
+      transition: transform 0.25s ease;
+      color: var(--dark-charcoal) !important;
+    }
+
+    .drawer-dropdown-btn.active svg {
+      transform: rotate(180deg);
+    }
+
+    .drawer-submenu {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.25s ease-out;
+      list-style: none;
+      padding-left: 10px;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .drawer-submenu.open {
+      max-height: 800px;
+      margin-top: 14px;
+    }
+
+    .drawer-submenu-section {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .drawer-submenu-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--brand-sage-hover) !important;
+      border-bottom: 1px solid rgba(0,0,0,0.06);
+      padding-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .drawer-sub-link {
+      text-decoration: none;
+      color: var(--dark-charcoal) !important;
+      font-size: 14px;
+      font-weight: 500;
+      display: block;
+      padding: 3px 0;
+      transition: var(--transition-smooth);
+    }
+
+    .drawer-sub-link:hover {
+      color: var(--brand-sage-hover) !important;
+      padding-left: 4px;
+    }
+
+    .drawer-footer {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding-top: 24px;
+      border-top: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    .drawer-login {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--dark-charcoal) !important;
+      font-weight: 500;
+      font-size: 15px;
+    }
+
+    .drawer-login svg {
+      color: var(--dark-charcoal) !important;
+    }
+
+    .drawer-cta {
+      text-decoration: none;
+      background-color: var(--brand-sage);
+      color: var(--dark-charcoal) !important;
+      font-weight: 600;
+      font-size: 15px;
+      padding: 14px;
+      border-radius: 30px;
+      text-align: center;
+      transition: var(--transition-smooth);
+    }
+
+    .drawer-cta:hover {
+      background-color: var(--brand-sage-hover);
+    }
+
+    /* --- SMART RESPONSIVE MOBILE TARGETING --- */
+    @media (max-width: 768px) {
+      .main-nav, .header-actions {
+        display: none;
+      }
+      
+      .mobile-menu-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+      }
+
+      .site-header {
+        height: 72px;
+        background: rgba(22, 38, 33, 0.45) !important;
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      }
+
+      .nav-container {
+        height: 72px;
+        padding: 0 5%;
+      }
+
+      .logo-link {
+        display: flex;
+        align-items: center;
+        height: 100%;
+      }
+
+      .logo-img {
+        height: 44px !important;
+        width: auto !important;
+      }
+
+      .site-header.scrolled {
+        background: rgba(255, 255, 255, 0.82) !important;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+      }
+
+      .site-header.scrolled .mobile-menu-toggle svg {
+        stroke: var(--dark-charcoal) !important;
+      }
+
+      .nav-link {
+        color: var(--dark-charcoal) !important;
+      }
+
+      .nav-link::after, .dropbtn::after {
+        display: none !important;
+      }
+    }
+  </style>
+<style id="logo-fix">.logo-img{height:46px!important;width:auto!important;max-width:none!important;object-fit:contain}.drawer-logo{height:44px!important;width:auto!important;object-fit:contain}.hm-foot-logo{width:auto!important;height:64px!important;max-width:none!important;object-fit:contain;display:block}@media(max-width:720px){.logo-img{height:38px!important}}</style></head>
+<body>
+
+
+  <!-- SITE HEADER BLOCK -->
+  <header class="site-header" id="navbar">
+    <div class="nav-container">
+      
+      <a href="https://www.music-threesixty.com/" class="logo-link" aria-label="Music360 Home">
+        <img class="logo-img" src="pf-assets/dc66acfd762f.webp" alt="Music360 Logo" decoding="async" width="520" height="322">
+      </a>
+
+      <nav class="main-nav" aria-label="Main Navigation">
+        <ul style="display: flex; gap: 32px; align-items: center; height: 100%; margin: 0; padding: 0;">
+          <li class="nav-item"><a href="https://www.music-threesixty.com/" class="nav-link">Home</a></li>
+          <li class="nav-item">
+            <button class="dropbtn" aria-expanded="false" aria-haspopup="true">
+              Programs 
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="dropdown-content">
+              <div class="dropdown-column">
+                <div class="column-header">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  Membership
+                </div>
+                <a href="https://www.music-threesixty.com/all-new-thrive" class="sub-link" data-link="thrive">Thrive</a>
+              </div>
+              <div class="dropdown-column">
+                <div class="column-header">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                  1:1 Support
+                </div>
+                <a href="https://www.music-threesixty.com/offers/Y7YWqqz2/checkout" class="sub-link">Coaching</a>
+                <a href="https://www.music-threesixty.com/tsbm" class="sub-link">Studio Building</a>
+              </div>
+              <div class="dropdown-column">
+                <div class="column-header">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+                  Audition Prep
+                </div>
+                <a href="https://www.music-threesixty.com/audition-lab" class="sub-link">Audition Lab</a>
+                <a href="#" class="sub-link" data-link="summer">Summer Cohort</a>
+              </div>
+              <div class="dropdown-column">
+                <div class="column-header">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                  For Clarinetists
+                </div>
+                <a href="https://www.digitalclarinetacademy.com/" target="_blank" rel="noopener" class="sub-link">Digital Clarinet Academy</a>
+              </div>
+            </div>
+          </li>
+          <li class="nav-item"><a href="https://www.music-threesixty.com/resources" class="nav-link">Resources</a></li>
+          <li class="nav-item"><a href="https://www.music-threesixty.com/about-us" class="nav-link">About</a></li>
+          <li class="nav-item"><a href="https://www.music-threesixty.com/contact-us" class="nav-link">Contact</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <a href="https://www.music-threesixty.com/login" class="login-icon" aria-label="Log In">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+        </a>
+        <a href="#" class="btn-header-cta" data-link="book">BOOK FREE SESSION</a>
+      </div>
+
+      <button class="mobile-menu-toggle" id="menuToggleBtn" aria-label="Toggle Navigation Menu">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+      </button>
+
+    </div>
+  </header>
+
+  <!-- MOBILE MENU SLIDE DRAWER -->
+  <div class="mobile-menu-overlay" id="menuOverlay"></div>
+  <div class="mobile-drawer" id="menuDrawer">
+    <div class="drawer-header">
+      <img class="drawer-logo" src="pf-assets/70db87228f46.webp" alt="Music360 Logo" width="520" height="322">
+      <button class="drawer-close-btn" id="menuCloseBtn" aria-label="Close Navigation Menu">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    
+    <ul class="drawer-nav-list">
+      <li class="drawer-item"><a href="https://www.music-threesixty.com/" class="drawer-link">Home</a></li>
+      <li class="drawer-item">
+        <button class="drawer-dropdown-btn" id="drawerDropdownBtn">
+          Programs
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        
+        <ul class="drawer-submenu" id="drawerSubmenu">
+          <li class="drawer-submenu-section">
+            <span class="drawer-submenu-header">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              Membership
+            </span>
+            <a href="https://www.music-threesixty.com/all-new-thrive" class="drawer-sub-link" data-link="thrive">Thrive</a>
+          </li>
+          
+          <li class="drawer-submenu-section">
+            <span class="drawer-submenu-header">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+              1:1 Support
+            </span>
+            <a href="https://www.music-threesixty.com/offers/Y7YWqqz2/checkout" class="drawer-sub-link">Coaching</a>
+            <a href="https://www.music-threesixty.com/tsbm" class="drawer-sub-link">Studio Building</a>
+          </li>
+          
+          <li class="drawer-submenu-section">
+            <span class="drawer-submenu-header">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+              Audition Prep
+            </span>
+            <a href="https://www.music-threesixty.com/audition-lab" class="drawer-sub-link">Audition Lab</a>
+            <a href="#" class="drawer-sub-link" data-link="summer">Summer Cohort</a>
+          </li>
+          
+          <li class="drawer-submenu-section">
+            <span class="drawer-submenu-header">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+              For Clarinetists
+            </span>
+            <a href="https://www.digitalclarinetacademy.com/" target="_blank" rel="noopener" class="drawer-sub-link">Digital Clarinet Academy</a>
+          </li>
+        </ul>
+      </li>
+      <li class="drawer-item"><a href="https://www.music-threesixty.com/resources" class="drawer-link">Resources</a></li>
+      <li class="drawer-item"><a href="https://www.music-threesixty.com/about-us" class="drawer-link">About</a></li>
+      <li class="drawer-item"><a href="https://www.music-threesixty.com/contact-us" class="drawer-link">Contact</a></li>
+    </ul>
+
+    <div class="drawer-footer">
+      <a href="https://www.music-threesixty.com/login" class="drawer-login">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+        Log In
+      </a>
+      <a href="#" class="drawer-cta" data-link="book">Book Free Session</a>
+    </div>
+  </div>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+#m360-home{
+  --sage:#b5cbc7; --sage-hover:#9bb2ae; --sage-light:#f0f5f4; --sage-mid:#e3eeec; --sage-dark:#8ba8a3;
+  --teal:#5c837d; --teal-dark:#486b65; --ink:#1c2d2a; --body:#3b524e; --muted:#5d716d; --line:rgba(28,45,42,.09);
+  --font:'Inter',system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --smooth:cubic-bezier(.16,1,.3,1); --bounce:cubic-bezier(.34,1.56,.64,1);
+  font-family:var(--font); color:var(--ink); background:#fff; line-height:1.6; -webkit-font-smoothing:antialiased;
+  position:relative; width:100vw; max-width:100vw; margin-left:calc(50% - 50vw); margin-right:calc(50% - 50vw); overflow-x:clip;
+}
+#m360-home *,#m360-home *::before,#m360-home *::after{box-sizing:border-box}
+#m360-home :is(h1,h2,h3,h4,p,ul,figure){margin:0;padding:0}
+#m360-home :is(h1,h2,h3,h4){font-family:var(--font);font-weight:800;letter-spacing:-.02em;line-height:1.2;color:var(--ink);text-transform:none}
+#m360-home :is(p,li,a,span,button,input,select){font-family:inherit}
+#m360-home img{max-width:100%;display:block}
+#m360-home a{color:inherit}
+#m360-home .hm-wrap{max-width:1160px;margin:0 auto;padding:0 32px}
+#m360-home .hm-narrow{max-width:860px;margin:0 auto;padding:0 32px}
+#m360-home section{padding:104px 0;position:relative}
+#m360-home .hm-tint{background:var(--sage-light)}
+#m360-home .hm-center{text-align:center}
+#m360-home .hm-eyebrow{display:block;font-size:.78rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--teal);margin-bottom:14px}
+#m360-home .hm-title{font-size:clamp(2rem,3.6vw,2.9rem)}
+#m360-home .hm-lead{font-size:1.1rem;color:var(--body);max-width:680px;margin:16px auto 0;line-height:1.7}
+#m360-home .hm-head{margin-bottom:56px}
+
+/* buttons (the only things that react to hover) */
+#m360-home .hm-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:15px 32px;border-radius:100px;font-size:.95rem;font-weight:700;
+  text-decoration:none;border:2px solid transparent;cursor:pointer;transition:transform .35s var(--bounce),background-color .25s,color .25s,border-color .25s,box-shadow .25s;white-space:nowrap}
+#m360-home .hm-btn svg{width:16px;height:16px;transition:transform .25s}
+#m360-home .hm-btn:hover{transform:translateY(-2px)}
+#m360-home .hm-btn:hover svg{transform:translateX(3px)}
+#m360-home .hm-btn-dark{background:var(--ink);color:#fff}
+#m360-home .hm-btn-dark:hover{background:var(--teal-dark);box-shadow:0 10px 24px rgba(28,45,42,.18)}
+#m360-home .hm-btn-sage{background:var(--sage);color:var(--ink)}
+#m360-home .hm-btn-sage:hover{background:#fff}
+#m360-home .hm-btn-line{background:transparent;color:var(--ink);border-color:var(--ink)}
+#m360-home .hm-btn-line:hover{background:var(--ink);color:#fff}
+#m360-home .hm-btn:focus-visible,#m360-home button:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+
+/* gentle fade-up on scroll (once) */
+#m360-home .hm-reveal{opacity:0;transform:translateY(24px);transition:opacity .8s var(--smooth),transform .8s var(--smooth)}
+#m360-home .hm-reveal.hm-in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){#m360-home .hm-reveal{opacity:1;transform:none;transition:none}#m360-home .hm-btn{transition:none}}
+
+/* ---------- HERO ---------- */
+#m360-home .hm-hero{min-height:100vh;min-height:100svh;display:flex;align-items:center;justify-content:center;text-align:center;padding:150px 24px 90px;color:#fff;
+  background:#0c1413 radial-gradient(circle,rgba(0,0,0,.28) 0%,rgba(0,0,0,.62) 100%);
+  background-image:radial-gradient(circle,rgba(0,0,0,.28) 0%,rgba(0,0,0,.62) 100%),url('pf-assets/a69efa09d93b.webp');
+  background-size:cover;background-position:center}
+#m360-home .hm-hero-in{max-width:900px;display:flex;flex-direction:column;align-items:center}
+#m360-home .hm-hero h1{color:#fff;font-size:clamp(2.6rem,6vw,4.6rem);line-height:1.08;letter-spacing:-.03em}
+#m360-home .hm-hero p{color:rgba(255,255,255,.88);font-size:clamp(1.05rem,2vw,1.35rem);font-weight:400;margin:22px 0 40px}
+#m360-home .hm-hero .hm-btn-sage{padding:17px 38px;font-size:1rem}
+#m360-home .hm-hero .hm-btn-sage svg{transform:rotate(90deg)}
+#m360-home .hm-hero .hm-btn-sage:hover svg{transform:rotate(90deg) translateX(3px)}
+#m360-home .hm-scroll{margin-top:56px;font-size:.72rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--sage);text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:10px}
+#m360-home .hm-scroll i{display:block;width:1px;height:42px;background:linear-gradient(var(--sage),transparent)}
+
+/* ---------- PHILOSOPHY ---------- */
+#m360-home .hm-phil-grid{display:grid;grid-template-columns:1.1fr 1fr;column-gap:72px;row-gap:0;align-items:start}
+#m360-home .hm-phil-head{grid-column:1;grid-row:1}
+#m360-home .hm-phil-head .hm-title{margin-bottom:26px}
+#m360-home .hm-phil-left{grid-column:1;grid-row:2}
+#m360-home .hm-phil-right{grid-column:2;grid-row:2}
+#m360-home .hm-phil-left .hm-title{margin-bottom:26px}
+#m360-home .hm-phil-left p{font-size:1.06rem;color:var(--body);line-height:1.8}
+#m360-home .hm-phil-left p+p{margin-top:18px}
+#m360-home .hm-phil-right{display:flex;flex-direction:column;gap:20px;padding-top:6px}
+#m360-home .hm-pivot{background:var(--sage-mid);border-radius:24px;padding:36px}
+#m360-home .hm-pivot p{font-size:1.12rem;font-weight:600;line-height:1.7;color:var(--ink);letter-spacing:-.005em}
+#m360-home .hm-note{border:1px solid var(--line);border-radius:24px;padding:32px 36px;background:#fff}
+#m360-home .hm-note p{color:var(--body);font-size:1rem;line-height:1.8}
+#m360-home .hm-talk{margin-top:64px;display:flex;align-items:center;justify-content:space-between;gap:32px;padding:36px 40px;border-radius:28px;background:var(--ink);color:#fff}
+#m360-home .hm-talk h3{color:#fff;font-size:1.45rem;margin-bottom:6px}
+#m360-home .hm-talk p{color:rgba(255,255,255,.78)}
+#m360-home .hm-who{margin-top:72px;display:grid;grid-template-columns:260px 1fr;gap:56px;align-items:center;border-top:1px solid var(--line);padding-top:72px}
+#m360-home .hm-who img{width:100%;max-width:260px;margin:0 auto}
+#m360-home .hm-who p{color:var(--body);font-size:1.02rem;line-height:1.8}
+#m360-home .hm-who p+p{margin-top:16px}
+#m360-home .hm-who strong{color:var(--ink)}
+
+/* ---------- PRICING ---------- */
+#m360-home .hm-thrive-logo{width:min(380px,80%);height:auto;margin:26px auto 4px}
+#m360-home .hm-guarantee{max-width:640px;margin:28px auto 0;padding:18px 24px;border-radius:18px;background:#fff;border:1px dashed var(--sage-dark);color:var(--body);font-size:.95rem}
+#m360-home .hm-guarantee strong{color:var(--ink)}
+#m360-home .hm-plans{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;align-items:stretch}
+#m360-home .hm-plan{position:relative;display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:28px;padding:32px 26px}
+#m360-home .hm-plan.is-best{background:var(--ink);color:#fff;border-color:var(--ink)}
+#m360-home .hm-plan.is-best :is(h3,.hm-price){color:#fff}
+#m360-home .hm-save{position:absolute;top:-13px;right:22px;background:var(--sage);color:var(--ink);font-size:.7rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:6px 12px;border-radius:100px}
+#m360-home .hm-plan h3{font-size:1.25rem}
+#m360-home .hm-plan .hm-sub{font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin-top:4px}
+#m360-home .hm-plan.is-best .hm-sub{color:var(--sage)}
+#m360-home .hm-price{font-size:2.5rem;font-weight:800;letter-spacing:-.03em;line-height:1;margin:22px 0 22px;padding-bottom:22px;border-bottom:1px solid var(--line);color:var(--ink)}
+#m360-home .hm-plan.is-best .hm-price{border-color:rgba(255,255,255,.15)}
+#m360-home .hm-price small{font-size:.95rem;font-weight:500;color:var(--muted);letter-spacing:0}
+#m360-home .hm-plan.is-best .hm-price small{color:rgba(255,255,255,.65)}
+#m360-home .hm-plan ul{list-style:none;display:flex;flex-direction:column;gap:12px;margin-bottom:28px;flex:1}
+#m360-home .hm-plan li{position:relative;padding-left:18px;font-size:.93rem;line-height:1.5;color:var(--body)}
+#m360-home .hm-plan.is-best li{color:rgba(255,255,255,.85)}
+#m360-home .hm-plan li::before{content:"";position:absolute;left:0;top:.68em;width:9px;height:2px;border-radius:2px;background:var(--teal)}
+#m360-home .hm-plan.is-best li::before{background:var(--sage)}
+#m360-home .hm-plan .hm-btn{width:100%}
+#m360-home .hm-plan.is-best .hm-btn-dark{background:var(--sage);color:var(--ink)}
+#m360-home .hm-plan.is-best .hm-btn-dark:hover{background:#fff}
+#m360-home .hm-plan .hm-btn-line{border-width:1.5px}
+/* hover, same as the "Start Thriving Today" tier cards on the Thrive page:
+   card lifts with a little bounce, shadow deepens, a light shine sweeps across, the button fills */
+#m360-home .hm-plan,#m360-home .hm-plan.hm-reveal{box-shadow:0 14px 34px rgba(28,45,42,.07);
+  transition:opacity .8s var(--smooth),transform .55s cubic-bezier(.2,.9,.3,1.2),box-shadow .45s ease,border-color .45s ease}
+#m360-home .hm-plan:hover,#m360-home .hm-plan.hm-reveal.hm-in:hover{transform:translateY(-10px);box-shadow:0 34px 60px -24px rgba(28,45,42,.38)}
+#m360-home .hm-plan::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%) no-repeat;background-size:300% 100%;background-position:100% 0;transition:background-position .9s ease}
+#m360-home .hm-plan.is-best::after{background-image:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.14) 50%,transparent 65%)}
+#m360-home .hm-plan:hover::after{background-position:0 0}
+#m360-home .hm-plan .hm-save{z-index:2}
+#m360-home .hm-plan .hm-btn{position:relative;z-index:2}
+#m360-home .hm-plan:hover .hm-btn-line{background:var(--ink);color:#fff;border-color:var(--ink)}
+#m360-home .hm-plan.is-best:hover .hm-btn-dark{background:#fff;color:var(--ink)}
+@media (hover:none){#m360-home .hm-plan:hover,#m360-home .hm-plan.hm-reveal.hm-in:hover{transform:none;box-shadow:0 14px 34px rgba(28,45,42,.07)}#m360-home .hm-plan:hover::after{background-position:100% 0}}
+@media (prefers-reduced-motion:reduce){#m360-home .hm-plan,#m360-home .hm-plan::after{transition:none}}
+#m360-home .hm-free{max-width:780px;margin:72px auto 0;text-align:center;border-top:1px solid var(--line);padding-top:56px}
+#m360-home .hm-free h3{font-size:1.5rem;margin-bottom:12px}
+#m360-home .hm-free p{color:var(--body)}
+#m360-home .hm-free .hm-btn{margin:0}
+#m360-home .hm-free small{display:block;color:var(--muted);font-size:.9rem}
+
+/* ---------- THRIVE TIER CARDS (copied from the Thrive page "Start Thriving Today" section) ---------- */
+#m360-home .hm-tcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;max-width:1100px;margin:8px auto 0;align-items:stretch}
+#m360-home .hm-tcard{--card:#fff;--tink:var(--ink);--soft:var(--muted);--accent:var(--teal);--chip:var(--sage-light);--line:rgba(139,168,163,.3);
+  position:relative;display:flex;flex-direction:column;overflow:hidden;border-radius:30px;background:var(--card);color:var(--tink);text-decoration:none;
+  border:1px solid rgba(181,203,199,.7);box-shadow:0 14px 34px rgba(28,45,42,.07);isolation:isolate;
+  transition:opacity .8s var(--smooth),transform .55s cubic-bezier(.2,.9,.3,1.2),box-shadow .45s ease,border-color .45s ease}
+#m360-home .hm-tcard.hm-reveal{transition-delay:calc(var(--i)*110ms)}
+#m360-home .hm-tcard.hm-reveal.hm-in:hover{transition-delay:0s}
+#m360-home .hm-tcard:hover{transform:translateY(-10px);box-shadow:0 34px 60px -24px rgba(28,45,42,.38)}
+#m360-home .hm-tcard::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;   /* shine on hover */
+  background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%);transform:translateX(-120%);transition:transform .9s ease}
+#m360-home .hm-tcard:hover::after{transform:translateX(120%)}
+#m360-home .hm-tcard--amplify{--card:linear-gradient(170deg,#f4f9f8 0%,#e3eeec 55%,#d3e3df 100%);--chip:#fff;border:2px solid var(--teal)}
+#m360-home .hm-tcard--build{--card:linear-gradient(165deg,#2b4440 0%,var(--ink) 60%,#14211f 100%);--tink:#f3f8f7;--soft:rgba(243,248,247,.75);
+  --accent:var(--sage);--chip:rgba(255,255,255,.1);--line:rgba(255,255,255,.14);border-color:transparent}
+#m360-home .hm-tcard--build::after{background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.14) 50%,transparent 65%)}
+
+#m360-home .hm-tcard-top{position:relative;display:flex;flex-direction:column;padding:30px 30px 22px}
+#m360-home .hm-tcard-deco{position:absolute;z-index:-1;top:-70px;right:-60px;width:210px;height:210px;border-radius:40% 60% 55% 45%/50% 40% 60% 50%;
+  background:radial-gradient(circle at 40% 40%,var(--sage),transparent 70%);opacity:.55;transition:transform 1.2s ease}
+#m360-home .hm-tcard--amplify .hm-tcard-deco{background:radial-gradient(circle at 40% 40%,#fff,transparent 70%);opacity:.9}
+#m360-home .hm-tcard--build .hm-tcard-deco{background:radial-gradient(circle at 40% 40%,var(--teal),transparent 70%);opacity:.6}
+#m360-home .hm-tcard:hover .hm-tcard-deco{transform:rotate(25deg) scale(1.12)}
+#m360-home .hm-tcard-icon{display:grid;place-items:center;width:56px;height:56px;border-radius:18px;margin-bottom:18px;color:#fff;
+  background:linear-gradient(140deg,var(--teal),var(--teal-dark));box-shadow:0 12px 24px -10px rgba(72,107,101,.8);transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+#m360-home .hm-tcard--build .hm-tcard-icon{background:linear-gradient(140deg,#d9e7e4,var(--sage));color:var(--tink);box-shadow:0 12px 24px -10px rgba(0,0,0,.6)}
+#m360-home .hm-tcard-icon svg{width:28px;height:28px}
+#m360-home .hm-tcard:hover .hm-tcard-icon{transform:rotate(-8deg) scale(1.08)}
+#m360-home .hm-tcard-level{position:absolute;top:34px;right:30px;display:flex;align-items:center;gap:8px;font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+#m360-home .hm-tcard-bars{display:flex;gap:3px}
+#m360-home .hm-tcard-bars i{width:7px;height:16px;border-radius:3px;background:var(--line)}
+#m360-home .hm-tcard-bars i:nth-child(1){height:8px}#m360-home .hm-tcard-bars i:nth-child(2){height:12px}
+#m360-home .hm-tcard-bars i.on{background:var(--accent)}
+#m360-home .hm-tcard-name{font-size:2rem;font-weight:800;letter-spacing:-.025em;line-height:1.05;color:var(--tink)}
+#m360-home .hm-tcard-tag{margin-top:8px;font-size:.92rem;line-height:1.45;font-weight:600;color:var(--accent);min-height:4.2em}
+#m360-home .hm-tcard-coach{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin:0 30px;padding:14px 16px;border-radius:16px;background:var(--chip);
+  box-shadow:inset 0 0 0 1px var(--line)}
+#m360-home .hm-tcard-coach small{font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
+#m360-home .hm-tcard-coach b{font-size:1.05rem;font-weight:800;color:var(--tink);line-height:1.3}
+#m360-home .hm-tcard ul{list-style:none;display:grid;gap:12px;margin:22px 30px 26px;padding:0;flex:1;align-content:start}
+#m360-home .hm-tcard li{display:flex;gap:10px;font-size:.92rem;line-height:1.5;color:var(--soft)}
+#m360-home .hm-tcard li svg{flex:none;width:22px;height:22px;padding:4px;border-radius:50%;background:var(--chip);color:var(--accent);box-shadow:inset 0 0 0 1px var(--line)}
+#m360-home .hm-tcard-more{display:flex;align-items:center;justify-content:space-between;margin:0 30px 30px;padding:13px 18px;border-radius:999px;
+  font-size:.9rem;font-weight:700;color:var(--tink);box-shadow:inset 0 0 0 1.5px var(--line);transition:background .35s ease,color .35s ease,box-shadow .35s ease}
+#m360-home .hm-tcard-more svg{width:18px;height:18px;transition:transform .35s ease}
+#m360-home .hm-tcard:hover .hm-tcard-more{background:var(--ink);color:#fff;box-shadow:none}
+#m360-home .hm-tcard--build:hover .hm-tcard-more{background:var(--sage);color:var(--tink)}
+#m360-home .hm-tcard:hover .hm-tcard-more svg{transform:translateX(5px)}
+@media(max-width:960px){#m360-home .hm-tcards{grid-template-columns:1fr;max-width:520px}#m360-home .hm-tcard-tag{min-height:0}}
+@media(max-width:420px){#m360-home .hm-tcard-top{padding:26px 22px 20px}#m360-home .hm-tcard-level{top:30px;right:22px}
+  #m360-home .hm-tcard-coach{margin:0 22px}#m360-home .hm-tcard ul{margin:20px 22px 22px}#m360-home .hm-tcard-more{margin:0 22px 24px}}
+@media(prefers-reduced-motion:reduce){#m360-home .hm-tcard,#m360-home .hm-tcard *{transition:none!important}}
+/* no decorative icons (per Ixi & Zoe): plain dash markers, same as the Thrive page */
+#m360-home .hm-tcard li{display:block;position:relative;padding-left:18px}
+#m360-home .hm-tcard li::before{content:"";position:absolute;left:0;top:.72em;width:9px;height:2px;border-radius:2px;background:var(--accent)}
+#m360-home .hm-tcard-level{gap:0}
+#m360-home .hm-tcard-top{padding-top:34px}
+#m360-home .hm-tcard,#m360-home .hm-tcard *{font-family:var(--font)}
+#m360-home .hm-tcard ul{margin-left:30px;margin-right:30px}
+#m360-home a.hm-tcard{color:var(--tink)}
+#m360-home .hm-tcard.hm-reveal{opacity:0;transform:translateY(24px)}#m360-home .hm-tcard.hm-reveal.hm-in{opacity:1;transform:none}#m360-home .hm-tcard.hm-reveal.hm-in:hover{transform:translateY(-10px)}
+@media (hover:none){#m360-home .hm-tcard.hm-reveal.hm-in:hover,#m360-home .hm-tcard:hover{transform:none}}
+
+/* ---------- FIELD NOTES ---------- */
+#m360-home .hm-field{max-width:880px;margin:0 auto;text-align:center;background:var(--sage-light);border-radius:32px;padding:64px 56px}
+#m360-home .hm-field .hm-title{font-size:clamp(1.6rem,2.8vw,2.2rem)}
+#m360-home .hm-field .hm-quote{margin:28px auto 0;max-width:720px;text-align:left;background:#fff;border-radius:22px;padding:30px 34px;border-left:4px solid var(--sage-dark)}
+#m360-home .hm-field .hm-quote p{font-size:1.08rem;line-height:1.75;color:var(--body)}
+#m360-home .hm-field .hm-quote strong{color:var(--ink)}
+#m360-home .hm-field > p{margin:26px auto 32px;max-width:640px;color:var(--muted);line-height:1.7}
+
+/* ---------- ABOUT ---------- */
+#m360-home .hm-about{display:grid;grid-template-columns:.85fr 1.15fr;gap:72px;align-items:center}
+#m360-home .hm-about-img{border-radius:32px;background:var(--sage-mid);padding:32px 24px 0;overflow:hidden}
+#m360-home .hm-about-img img{width:92%;margin:0 auto;max-height:520px;object-fit:contain;object-position:bottom}
+#m360-home .hm-about-txt .hm-title{margin-bottom:22px}
+#m360-home .hm-about-txt p{color:var(--body);font-size:1.02rem;line-height:1.8}
+#m360-home .hm-about-txt p+p{margin-top:16px}
+#m360-home .hm-about-txt strong{color:var(--ink)}
+#m360-home .hm-about-txt .hm-btn{margin-top:30px}
+
+/* ---------- PLANNER ---------- */
+#m360-home .hm-planner{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:center}
+#m360-home .hm-planner-txt .hm-title{margin-bottom:22px}
+#m360-home .hm-planner-txt p{color:var(--body);font-size:1.04rem;line-height:1.8;margin-bottom:30px}
+#m360-home .hm-planner-img{position:relative;max-width:460px;margin:0 auto}
+#m360-home .hm-planner-img img{width:100%;filter:drop-shadow(0 18px 30px rgba(28,45,42,.14))}
+#m360-home .hm-inside{margin-top:72px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+#m360-home .hm-inside li{list-style:none;display:flex;gap:14px;align-items:baseline;padding:22px 24px;border-radius:20px;background:var(--sage-light);font-weight:700;color:var(--ink);font-size:.98rem;line-height:1.4}
+#m360-home .hm-inside li::before{content:"\25BA";flex:none;font-size:.8rem;color:var(--teal)}
+
+/* ---------- FREE WORKBOOKS ---------- */
+#m360-home .hm-books{display:grid;grid-template-columns:1fr;gap:24px;max-width:640px;margin:0 auto}
+#m360-home .hm-book{display:flex;gap:26px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:28px;padding:30px}
+#m360-home .hm-book img{width:116px;height:148px;object-fit:cover;border-radius:12px;flex:none;box-shadow:0 8px 18px rgba(28,45,42,.1)}
+#m360-home .hm-book-tag{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);margin-bottom:8px}
+#m360-home .hm-book h3{font-size:1.25rem;margin-bottom:8px}
+#m360-home .hm-book p{font-size:.93rem;color:var(--body);line-height:1.6;margin-bottom:18px}
+#m360-home .hm-book .hm-btn{padding:12px 22px;font-size:.88rem}
+
+/* ---------- TESTIMONIALS ---------- */
+#m360-home .hm-quotes{display:grid;grid-template-columns:repeat(2,1fr);gap:22px;max-width:980px;margin:0 auto;align-items:start}
+#m360-home .hm-q{background:#fff;border:1px solid var(--line);border-radius:26px;padding:32px 30px;display:flex;flex-direction:column}
+#m360-home .hm-q blockquote{margin:0;flex:1;color:var(--body);font-size:1rem;line-height:1.7}
+#m360-home .hm-by{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+#m360-home .hm-by b{display:block;font-size:1rem;color:var(--ink)}
+#m360-home .hm-by span{display:block;font-size:.82rem;color:var(--muted)}
+
+/* ---------- NEWSLETTER ---------- */
+#m360-home .hm-news{max-width:900px;margin:0 auto;text-align:center}
+#m360-home .hm-news p.hm-lead{margin-bottom:34px}
+#m360-home .hm-form{display:flex;align-items:center;gap:6px;max-width:840px;margin:0 auto;background:#fff;border:1px solid var(--sage);border-radius:100px;padding:6px}
+#m360-home .hm-form:focus-within{border-color:var(--ink)}
+#m360-home .hm-field-in{flex:1;min-width:0;position:relative}
+#m360-home .hm-field-in + .hm-field-in::before{content:"";position:absolute;left:0;top:25%;height:50%;width:1px;background:var(--line)}
+#m360-home .hm-form input,#m360-home .hm-form select{width:100%;border:0;background:transparent;outline:none;padding:14px 18px;font-size:.95rem;color:var(--ink);font-family:inherit}
+#m360-home .hm-form select{appearance:none;-webkit-appearance:none;cursor:pointer;color:#8a9a97}
+#m360-home .hm-form select.has-value{color:var(--ink)}
+#m360-home .hm-form .hm-btn{padding:14px 28px}
+#m360-home .hm-disclaimer{margin-top:14px;font-size:.85rem;color:var(--muted)}
+#m360-home .hm-success{display:none;margin:0 auto;max-width:520px;padding:16px 24px;border-radius:100px;background:var(--sage);font-weight:700;color:var(--ink)}
+#m360KajabiHiddenHost{display:none !important}
+
+/* ---------- FOOTER ---------- */
+#m360-home .hm-footer{padding:80px 0 36px;border-top:1px solid var(--line);background:#fff}
+#m360-home .hm-foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:56px;padding-bottom:56px}
+#m360-home .hm-foot-logo{width:170px;margin-bottom:18px}
+#m360-home .hm-foot-desc{color:var(--muted);font-size:.95rem;margin-bottom:22px}
+#m360-home .hm-socials{display:flex;gap:10px}
+#m360-home .hm-socials a{width:40px;height:40px;border-radius:50%;background:var(--sage-light);display:grid;place-items:center;color:var(--ink);transition:background .25s,color .25s}
+#m360-home .hm-socials a:hover{background:var(--ink);color:#fff}
+#m360-home .hm-socials svg{width:18px;height:18px}
+#m360-home .hm-foot-col h3{font-size:1rem;margin-bottom:18px}
+#m360-home .hm-foot-col ul{list-style:none;display:flex;flex-direction:column;gap:12px}
+#m360-home .hm-foot-col a,#m360-home .hm-foot-bottom a{color:var(--muted);text-decoration:none;font-size:.95rem;transition:color .2s}
+#m360-home .hm-foot-col a:hover,#m360-home .hm-foot-bottom a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+#m360-home .hm-foot-bottom{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:28px;font-size:.88rem;color:var(--muted)}
+#m360-home .hm-foot-bottom div{display:flex;gap:24px}
+
+/* ---------- LANGUAGE PICKER ---------- */
+#hm-lang{position:fixed;left:20px;bottom:20px;z-index:99990;font-family:'Inter',system-ui,sans-serif}
+#hm-lang .hm-lang-btn{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid rgba(28,45,42,.15);border-radius:100px;padding:9px 14px;font-size:14px;font-weight:600;color:#1c2d2a;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.1)}
+#hm-lang img{width:20px;height:auto;border-radius:2px;display:block}
+#hm-lang .hm-lang-list{display:none;position:absolute;bottom:calc(100% + 8px);left:0;min-width:170px;max-height:250px;overflow:auto;background:#fff;border:1px solid rgba(28,45,42,.1);border-radius:16px;box-shadow:0 12px 30px rgba(0,0,0,.15);padding:6px}
+#hm-lang.open .hm-lang-list{display:block}
+#hm-lang .hm-lang-list a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:#1c2d2a;text-decoration:none;font-size:14px}
+#hm-lang .hm-lang-list a:hover{background:#f0f5f4}
+.goog-te-banner-frame,.goog-te-banner,.goog-tooltip,.goog-te-balloon-frame,.skiptranslate,.goog-te-gadget{display:none !important}
+body{top:0 !important}
+
+/* ---------- TABLET ---------- */
+@media (max-width:1060px){
+  #m360-home .hm-plans{grid-template-columns:repeat(2,1fr);gap:28px 20px}
+  #m360-home .hm-inside{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:900px){
+  #m360-home section{padding:80px 0}
+  #m360-home .hm-phil-grid,#m360-home .hm-about,#m360-home .hm-planner{grid-template-columns:1fr;gap:40px}
+  #m360-home .hm-phil-right{padding-top:0}
+  #m360-home .hm-phil-head,#m360-home .hm-phil-left,#m360-home .hm-phil-right{grid-column:1;grid-row:auto}
+  #m360-home .hm-phil-grid{row-gap:0}
+  #m360-home .hm-phil-right{margin-top:32px}
+  #m360-home .hm-who{grid-template-columns:1fr;gap:28px;text-align:left}
+  #m360-home .hm-who img{max-width:180px}
+  #m360-home .hm-talk{flex-direction:column;align-items:flex-start}
+  #m360-home .hm-about-img{max-width:420px;margin:0 auto}
+  #m360-home .hm-quotes{grid-template-columns:1fr;max-width:640px}
+  #m360-home .hm-foot-grid{grid-template-columns:1fr 1fr;gap:40px 24px}
+  #m360-home .hm-foot-brand{grid-column:span 2}
+}
+/* ---------- PHONE: app-style ---------- */
+@media (max-width:640px){
+  #m360-home section{padding:60px 0}
+  #m360-home .hm-wrap,#m360-home .hm-narrow{padding:0 20px}
+  #m360-home .hm-head{margin-bottom:32px}
+  #m360-home .hm-title{font-size:1.8rem}
+  #m360-home .hm-lead{font-size:1rem;text-align:left}
+  #m360-home .hm-center .hm-lead{text-align:center}
+  #m360-home .hm-btn{width:100%;min-height:52px}
+  #m360-home .hm-hero{padding:120px 20px 64px}
+  #m360-home .hm-hero h1{font-size:2.5rem}
+  #m360-home .hm-phil-left p,#m360-home .hm-about-txt p,#m360-home .hm-who p,#m360-home .hm-planner-txt p{font-size:.98rem;line-height:1.7}
+  #m360-home .hm-pivot{padding:26px 22px}#m360-home .hm-pivot p{font-size:1rem}
+  #m360-home .hm-note{padding:24px 22px}
+  #m360-home .hm-talk{padding:28px 22px;margin-top:48px;border-radius:24px}
+  #m360-home .hm-who{margin-top:48px;padding-top:48px}
+  /* plans: swipe row */
+  #m360-home .hm-plans{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;margin:0 -20px;padding:16px 20px 18px;scrollbar-width:none}
+  #m360-home .hm-plans::-webkit-scrollbar{display:none}
+  #m360-home .hm-plan{flex:0 0 84%;scroll-snap-align:center;padding:28px 22px}
+  #m360-home .hm-swipe{display:block !important}
+  #m360-home .hm-free{margin-top:48px;padding-top:40px}
+  #m360-home .hm-field{padding:36px 22px;border-radius:26px}
+  #m360-home .hm-field .hm-quote{padding:22px 20px}
+  #m360-home .hm-field .hm-quote p{font-size:.98rem}
+  #m360-home .hm-inside{grid-template-columns:1fr;gap:10px;margin-top:48px}
+  #m360-home .hm-inside li{padding:16px 18px}
+  #m360-home .hm-planner-img{max-width:300px}
+  #m360-home .hm-book{flex-direction:column;padding:24px 20px;gap:18px}
+  #m360-home .hm-book img{width:100%;height:auto;aspect-ratio:auto;border-radius:16px;object-fit:cover}
+  #m360-home .hm-book > div{width:100%}
+  #m360-home .hm-q{padding:26px 22px}
+  #m360-home .hm-form{flex-direction:column;background:transparent;border:0;padding:0;gap:10px;border-radius:0}
+  #m360-home .hm-field-in{width:100%;background:#fff;border:1px solid var(--sage);border-radius:100px}
+  #m360-home .hm-field-in + .hm-field-in::before{display:none}
+  #m360-home .hm-footer{padding:56px 0 28px}
+  #m360-home .hm-foot-bottom{flex-direction:column;align-items:flex-start}
+  #hm-lang{left:14px;bottom:14px}
+}
+#m360-home .hm-swipe{display:none;text-align:center;font-size:.8rem;font-weight:600;color:var(--muted);margin-top:4px}
+@media (hover:none){#m360-home .hm-btn:hover{transform:none}}
+</style>
+
+<div id="m360-home">
+
+<!-- HERO -->
+<section class="hm-hero">
+  <div class="hm-hero-in">
+    <h1>You have your music degree. Now what?</h1>
+    <p>Your career doesn't have to fit one mold.</p>
+    <a href="#philosophy" class="hm-btn hm-btn-sage" data-hm-scroll>Find Your Path</a>
+  </div>
+</section>
+
+<!-- PHILOSOPHY -->
+<section id="philosophy">
+  <div class="hm-wrap">
+    <div class="hm-phil-grid">
+      <div class="hm-phil-head hm-reveal"><h2 class="hm-title">You want to win the audition. You want to be hired.</h2></div>
+      <div class="hm-phil-left hm-reveal">
+        <p>You also know there's more you're meant to do: create a concert series, build a studio, a school residency, or a collaboration. Maybe it's an idea that isn't quite fully formed.</p>
+        <p>You don't have to wait to be chosen. You can start building now!</p>
+        <p>And the good news? You don't have to do it alone.</p>
+        <p>Music360 offers professional development programs, tools for whole artist growth, and a space for guidance and support.</p>
+      </div>
+      <div class="hm-phil-right hm-reveal">
+        <div class="hm-pivot"><p>Building a life in music takes more than technique. It takes business sense, communication, and a clear sense of who you are and what you're building toward. And it takes a sustainable foundation: financial stability, physical wellbeing, and the mental and emotional resilience to keep going.</p></div>
+      </div>
+    </div>
+
+    <div class="hm-who hm-reveal">
+      <img src="pf-assets/81581949e807.webp" alt="Music360" loading="lazy">
+      <div>
+        <p><strong>Music360 is founded by clarinetist Ixi Chen</strong>, who gathered a team of inspired, inventive musicians and versatile performing artists with decades of experience in various corners of the classical music world. We're in the pit, on the stage, writing the syllabus, teaching the course and in the spreadsheet... and our careers are still growing.</p>
+        <p>We focus individually on each of our members with an intersectional strategy for you to grow your music and income together. <strong>No either/or required.</strong></p>
+        <p><strong>Thrive</strong> is the Music360 signature program, a 9-pillar program that encompasses the whole artist approach. Join as a free member, then step into the three tiers whenever you're ready. Start where you are.</p>
+      </div>
+    </div>
+
+    <div class="hm-talk hm-reveal">
+      <div>
+        <h3>Want to talk it through?</h3>
+        <p>Book a free 30-minute advisory session. We'll figure out where you are and where you're headed.</p>
+      </div>
+      <a href="https://www.music-threesixty.com/store" class="hm-btn hm-btn-sage">Book a Session</a>
+    </div>
+  </div>
+</section>
+
+<!-- MEMBERSHIP -->
+<section class="hm-tint" id="membership">
+  <div class="hm-wrap">
+    <div class="hm-head hm-center hm-reveal">
+      <h2 class="hm-title">A brand new Thrive Program</h2>
+      <img class="hm-thrive-logo" src="pf-assets/1b4211cfa827.webp" alt="Music360 Thrive" width="380" height="88">
+      <p class="hm-lead">Thrive 2.0 releases on Jan 1. Join now for the legacy program and instant access to masterclasses, live workshops, digital tools, and an empowering community designed for modern musicians.</p>
+      <p class="hm-guarantee"><strong>14-Day Money-Back Guarantee.</strong> If you aren't completely satisfied with THRIVE, let us know within your first 14 days for a full refund. No questions asked.</p>
+    </div>
+
+    <div class="hm-tcards">
+      <a class="hm-tcard hm-tcard--thrive hm-reveal" href="https://www.music-threesixty.com/all-new-thrive#thrive-pricing" style="--i:0">
+        <span class="hm-tcard-top">
+          <span class="hm-tcard-level" aria-label="Tier 1 of 3">Tier 1</span>
+          <span class="hm-tcard-name">Thrive</span>
+          <span class="hm-tcard-tag">Everything Music School Didn’t Teach You</span>
+        </span>
+        <span class="hm-tcard-coach"><small>1:1 Coaching</small><b>Discounted add-on</b></span>
+        <ul><li><span>Video library, live workshops &amp; replays</span></li><li><span>Business, career &amp; practice design curriculum</span></li><li><span>Community, focused challenges &amp; weekly office hours</span></li></ul>
+        <span class="hm-tcard-more">Get more info <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a>
+      <a class="hm-tcard hm-tcard--amplify hm-reveal" href="https://www.music-threesixty.com/all-new-thrive#thrive-pricing" style="--i:1">
+        <span class="hm-tcard-top">
+          <span class="hm-tcard-level" aria-label="Tier 2 of 3">Tier 2</span>
+          <span class="hm-tcard-name">Amplify</span>
+          <span class="hm-tcard-tag">Thrive + Coaching</span>
+        </span>
+        <span class="hm-tcard-coach"><small>1:1 Coaching</small><b>1 session every 2 months</b></span>
+        <ul><li><span>Everything in Thrive</span></li><li><span>Regular 1:1 coaching with a Thrive host</span></li></ul>
+        <span class="hm-tcard-more">Get more info <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a>
+      <a class="hm-tcard hm-tcard--build hm-reveal" href="https://www.music-threesixty.com/all-new-thrive#thrive-pricing" style="--i:2">
+        <span class="hm-tcard-top">
+          <span class="hm-tcard-level" aria-label="Tier 3 of 3">Tier 3</span>
+          <span class="hm-tcard-name">Build</span>
+          <span class="hm-tcard-tag">The Complete Program: Thrive + Amplify + Project Support + Certificate</span>
+        </span>
+        <span class="hm-tcard-coach"><small>1:1 Coaching</small><b>10 sessions</b></span>
+        <ul><li><span>Everything in Amplify</span></li><li><span>Project incubator &amp; course assessments</span></li><li><span>Professional development certificate</span></li></ul>
+        <span class="hm-tcard-more">Get more info <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a>
+    </div>
+
+    <!-- OLD 4-PLAN CARDS: hidden (replaced by the 3 Thrive tiers above, per Ixi). To bring them back, delete this comment's first and last lines.
+    <div class="hm-plans">
+      <div class="hm-plan hm-reveal">
+        <h3>Monthly Membership</h3>
+        <div class="hm-sub">Flexible Monthly Access</div>
+        <div class="hm-price">$49 <small>/month</small></div>
+        <ul>
+          <li>Live masterclasses &amp; workshops each month (recorded for replay)</li>
+          <li>Access to video library with 100+ replays &amp; mini lessons</li>
+          <li>Library of PDF downloads</li>
+          <li>Access to our digital platform</li>
+          <li><strong>20% off</strong> all other Music360 programs</li>
+        </ul>
+        <a href="https://www.music-threesixty.com/offers/waKXpFcF/checkout" class="hm-btn hm-btn-line">Get Started</a>
+      </div>
+      <div class="hm-plan is-best hm-reveal">
+        <span class="hm-save">Save 15%</span>
+        <h3>Annual Membership</h3>
+        <div class="hm-sub">Best Value For Community</div>
+        <div class="hm-price">$499 <small>/year</small></div>
+        <ul>
+          <li>Live masterclasses &amp; workshops each month (recorded for replay)</li>
+          <li>Access to video library with 100+ replays &amp; mini lessons</li>
+          <li>Library of PDF downloads</li>
+          <li>Access to our digital platform</li>
+          <li><strong>20% off</strong> all other Music360 programs</li>
+        </ul>
+        <a href="https://www.music-threesixty.com/offers/mJeWbcio/checkout" class="hm-btn hm-btn-dark">Join Annually</a>
+      </div>
+      <div class="hm-plan hm-reveal">
+        <h3>Monthly + Coaching</h3>
+        <div class="hm-sub">Membership + 1:1 Support</div>
+        <div class="hm-price">$149 <small>/month</small></div>
+        <ul>
+          <li><strong>Everything in the THRIVE Membership</strong></li>
+          <li><strong>One 1:1 60-min coaching session</strong> each month with a Thrive host</li>
+        </ul>
+        <a href="https://www.music-threesixty.com/offers/Bjjb5uBc/checkout" class="hm-btn hm-btn-line">Get Started</a>
+      </div>
+      <div class="hm-plan is-best hm-reveal">
+        <span class="hm-save">Save 15%</span>
+        <h3>Annual + Coaching</h3>
+        <div class="hm-sub">Ultimate Acceleration</div>
+        <div class="hm-price">$1,499 <small>/year</small></div>
+        <ul>
+          <li><strong>Everything in the THRIVE Membership</strong></li>
+          <li><strong>One 1:1 60-min coaching session</strong> each month with a Thrive host</li>
+        </ul>
+        <a href="https://www.music-threesixty.com/offers/AkiejiGf/checkout" class="hm-btn hm-btn-dark">Join Annually</a>
+      </div>
+    </div>
+    <p class="hm-swipe" aria-hidden="true">Swipe to see all plans</p>
+    END OF OLD 4-PLAN CARDS -->
+
+    <div class="hm-free hm-reveal">
+      <!-- FREE MEMBER TEXT: hidden until the free section is set up (per Ixi). To bring it back, delete this line and the "END" line below.
+      <h3>Want to explore everything inside Thrive?</h3>
+      <p>Discover Thrive as a free member and get the Spark Your Music Career workbook, nine foundational videos (one for each Music360 pillar), and a few tools to get you moving: the 35 Academic Interview Questions guide, a practice design template, and more.</p>
+      END FREE MEMBER TEXT -->
+      <a href="https://www.music-threesixty.com/all-new-thrive" class="hm-btn hm-btn-line">Learn More About Thrive</a>
+      <!-- FREE MEMBER NOTE (hidden, same as above). To bring it back, delete this line and the "END" line below.
+      <small>Join as a free member, then step into the three tiers whenever you're ready.</small>
+      END FREE MEMBER NOTE -->
+    </div>
+  </div>
+</section>
+
+<!-- FIELD NOTES -->
+<section>
+  <div class="hm-wrap">
+    <div class="hm-field hm-reveal">
+      <h2 class="hm-title">Caution: This Work Will Stir Your Soul</h2>
+      <div class="hm-quote"><p>Every audition, interview, brand exercise, and budget is rooted in a deeper practice. This crucial layer cannot be ignored, as it's the key to you building a truly meaningful and abundant career. It's why <strong>mindset, alignment, and inner work</strong> runs through every tier of Thrive, not as a bonus, but as the ground for you to stand on.</p></div>
+      <p>If you're the kind of person who feels the seasons turn in your own work, not just outside your window, here is something you can read and carry with you.</p>
+      <a href="https://www.music-threesixty.com/seasonal-practice-autumn" class="hm-btn hm-btn-dark">Read the latest Field Notes</a>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="hm-tint" id="about">
+  <div class="hm-wrap">
+    <div class="hm-about">
+      <div class="hm-about-img hm-reveal"><img src="pf-assets/9870145c2337.webp" alt="Music360 co-creators" loading="lazy"></div>
+      <div class="hm-about-txt hm-reveal">
+        <h2 class="hm-title">About Music360</h2>
+        <p>Hey there! I'm <strong>Ixi Chen</strong>, a performer, teacher and career mentor with over 25 years direct experience - and I've put together a team of experts to set you straight on your music career path. This stellar faculty play in orchestras, teach at universities, create educational programming, found and direct chamber ensembles, present at conferences, book, manage, produce, record and the list goes on. We've learned a lot along the way and we want to share it so you can create the life in music you dream of. That's why we built all this!</p>
+        <p>Now about you. All of our resources, programs and work with you are centered on our belief that in order to build a happy life in music, you must address all the layers of who you are. We want you to do work that's meaningful, make a good income, take on challenges that are difficult and worth doing, and contribute to something larger than yourself. All this requires you to see the music world with a wider lens, turn your fears into powerful action - and above all embrace the idea that with the right tools and support, a whole heck of a lot is possible.</p>
+        <p>This work isn't always comfortable but boy is it worth it.</p>
+        <a href="https://www.music-threesixty.com/about-us" class="hm-btn hm-btn-dark">Learn More About Us</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- PLANNER -->
+<section>
+  <div class="hm-wrap">
+    <div class="hm-planner">
+      <div class="hm-planner-txt hm-reveal">
+        <h2 class="hm-title">Daily Planning for the Whole Musician</h2>
+        <p>The Practice with Purpose Planner integrates the full 3-section framework taught inside Music 360, a system refined to help musicians move from scattered and reactive to grounded and intentional. Able to keep up with your dreams, provide insights on building your career, and organize your practice priorities, this new planner is built with YOU in mind.</p>
+        <a href="https://www.music-threesixty.com/purpose-planner" class="hm-btn hm-btn-dark">Learn More</a>
+      </div>
+      <div class="hm-planner-img hm-reveal">
+        <img src="pf-assets/2470a6c75f2b.webp" alt="Practice with Purpose Planner" loading="lazy">
+      </div>
+    </div>
+    <ul class="hm-inside hm-reveal">
+      <li>Your North Star &amp; Purpose Mapping</li>
+      <li>Reverse-Engineered Goal Frameworks</li>
+      <li>Intentional Practice &amp; Routine Design</li>
+      <li>Mindset &amp; Mental Game Strategies</li>
+      <li>Personal Brand &amp; "Onlyness" Tools</li>
+      <li>Digital Footprint &amp; Career Outward Work</li>
+    </ul>
+  </div>
+</section>
+
+<!-- FREE WORKBOOKS -->
+<section class="hm-tint">
+  <div class="hm-wrap">
+    <div class="hm-head hm-center hm-reveal">
+      <h2 class="hm-title">Explore Our Free Workbook</h2>
+    </div>
+    <div class="hm-books">
+      <div class="hm-book hm-reveal">
+        <img src="pf-assets/2470a6c75f2b.webp" alt="Spark Your Music Career workbook" loading="lazy">
+        <div>
+          <h3>Spark Your Music Career</h3>
+          <p>A free professional development workbook for musicians! Get 20+ pages of questions, checklists &amp; strategies to build a career you love &amp; that makes you money.</p>
+          <a href="https://www.music-threesixty.com/spark-workbook" class="hm-btn hm-btn-dark" target="_blank" rel="noopener">Get Free Workbook</a>
+        </div>
+      </div>
+      <!-- HIDDEN until the Anxiety to Agency workbook + landing page are ready. To show it again, delete the comment markers around it.
+      <div class="hm-book hm-reveal">
+        <img src="pf-assets/2470a6c75f2b.webp" alt="Anxiety to Agency workbook" loading="lazy">
+        <div>
+          <h3>Anxiety to Agency</h3>
+          <p>Anxiety to Agency is a free workbook that shows music students how to trade audition-room anxiety for a real, workable plan, using skills you already have and probably aren't counting.</p>
+          <a href="https://www.music-threesixty.com/free-resource-anxiety-to-agency" class="hm-btn hm-btn-dark" target="_blank" rel="noopener">Get Free Workbook</a>
+        </div>
+      </div>
+      -->
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="hm-wrap">
+    <div class="hm-head hm-center hm-reveal">
+      <h2 class="hm-title">What Thrive Members Are Saying</h2>
+    </div>
+    <div class="hm-quotes">
+      <figure class="hm-q hm-reveal">
+        <blockquote>Thrive has given me a new skill set under my belt right after graduating college. I’ve implemented techniques from Thrive into my everyday routine, and I’ve had a lot more success with competitions and auditions!</blockquote>
+        <figcaption class="hm-by"><b>Chanse M.</b><span>Thrive member</span></figcaption>
+      </figure>
+      <figure class="hm-q hm-reveal">
+        <blockquote>The support, inspiration and guidance I’ve received from Thrive this year have helped me find a lot more joy and confidence in my playing and in my various roles in my local music ecosystem. I’m so glad I joined!</blockquote>
+        <figcaption class="hm-by"><b>Susan D.</b><span>Thrive member</span></figcaption>
+      </figure>
+      <figure class="hm-q hm-reveal">
+        <blockquote>I love being part of the THRIVE program because it’s a great supportive community of enthusiastic musicians with similar goals. There are lots of valuable resources that help me not only be a better clarinetist, but a well-rounded and versatile musician as well.</blockquote>
+        <figcaption class="hm-by"><b>Chastine H.</b><span>Thrive member</span></figcaption>
+      </figure>
+      <figure class="hm-q hm-reveal">
+        <blockquote>Just dropping a line to let you know how much I am enjoying the Thrive membership. I have found my groove where I can listen to the classes while I am driving in the car AND IT IS AMAZING! I'm catching up on topics I missed, finding ten minute sessions (like the clearing brain meditation exercise) that fit into ten minutes before the end of my planning so I can start class like Mary Poppins, and it's all so great. Just saying, THANKS SO MUCH!</blockquote>
+        <figcaption class="hm-by"><b>Michelle G.</b><span>Thrive member</span></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<section class="hm-tint" id="newsletter">
+  <div class="hm-wrap">
+    <div class="hm-news hm-reveal">
+      <h2 class="hm-title">Need some inspiration in your inbox?</h2>
+      <p class="hm-lead">Get tips on Mondays about practice, performance, wellness and career. Oh, and just being a human and a musician in this exciting, and sometimes challenging, world!</p>
+      <div class="hm-form" id="hmForm">
+        <div class="hm-field-in"><input type="text" id="hmName" placeholder="Full Name" autocomplete="name" aria-label="Full name"></div>
+        <div class="hm-field-in"><input type="email" id="hmEmail" placeholder="Email Address" autocomplete="email" aria-label="Email address"></div>
+        <div class="hm-field-in">
+          <select id="hmInst" aria-label="Instrument">
+            <option value="" disabled selected hidden>Select Instrument</option>
+            <option>Flute</option><option>Clarinet</option><option>Oboe</option><option>Bassoon</option><option>Saxophone</option>
+            <option>Horn</option><option>Trumpet</option><option>Trombone</option><option>Tuba</option><option>Violin</option>
+            <option>Viola</option><option>Cello</option><option>Bass</option><option>Guitar</option><option>Percussion</option>
+            <option>Piano</option><option>Harp</option><option>Voice</option><option>Other</option>
+          </select>
+        </div>
+        <button type="button" class="hm-btn hm-btn-dark" id="hmSubmit">Subscribe</button>
+      </div>
+      <p class="hm-disclaimer">We will never ever share your information with anyone. Unsubscribe at anytime.</p>
+      <div class="hm-success" id="hmSuccess">Thanks for subscribing! Check your inbox soon.</div>
+      
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="hm-footer">
+  <div class="hm-wrap">
+    <div class="hm-foot-grid">
+      <div class="hm-foot-brand">
+        <img class="hm-foot-logo" src="pf-assets/70db87228f46.webp" alt="Music360" width="520" height="322">
+        <p class="hm-foot-desc">Career coaching for classical musicians.</p>
+        <div class="hm-socials">
+          <a href="https://www.facebook.com/music360page" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+          <a href="https://www.instagram.com/musicthreesixty/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></a>
+        </div>
+      </div>
+      <div class="hm-foot-col">
+        <h3>Programs</h3>
+        <ul>
+          <li><a href="https://www.music-threesixty.com/all-new-thrive">Thrive membership</a></li>
+          <li><a href="https://www.music-threesixty.com/offers/Y7YWqqz2/checkout">1:1 coaching</a></li>
+          <li><a href="https://www.music-threesixty.com/tsbm">Studio building</a></li>
+          <li><a href="https://thrive360.mykajabi.com/audition-lab">Audition Lab</a></li>
+          <li><a href="https://www.digitalclarinetacademy.com/" target="_blank" rel="noopener">Digital Clarinet Academy</a></li>
+        </ul>
+      </div>
+      <div class="hm-foot-col">
+        <h3>Resources</h3>
+        <ul>
+          <li><a href="https://www.music-threesixty.com/blog">Blog</a></li>
+          <li><a href="https://www.music-threesixty.com/resources">Free downloads</a></li>
+          <li><a href="https://www.music-threesixty.com/newsletter">Newsletter</a></li>
+        </ul>
+      </div>
+      <div class="hm-foot-col">
+        <h3>Company</h3>
+        <ul>
+          <li><a href="https://www.music-threesixty.com/about-us">About us</a></li>
+          <li><a href="https://www.music-threesixty.com/contact-us">Contact</a></li>
+          <li><a href="https://www.music-threesixty.com/login">Log in</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="hm-foot-bottom">
+      <span>© Music360. All rights reserved.</span>
+      <div><a href="https://www.music-threesixty.com/contact-us">Contact</a></div>
+    </div>
+  </div>
+</footer>
+
+</div>
+<script>
+    /* ===== LINKS: paste each URL between the quotes, then save ===== */
+    const HEADER_LINKS = {
+      thrive: "https://www.music-threesixty.com/all-new-thrive",  // Programs > Membership > Thrive
+      summer: "",   // Programs > Audition Prep > Summer Cohort
+      book:   "https://calendly.com/music-threesixty/free"    // Book Free Session button (Ixi's free-session Calendly)
+    };
+    document.querySelectorAll('[data-link]').forEach(function (a) {
+      var url = HEADER_LINKS[a.getAttribute('data-link')];
+      if (url) { a.href = url; }
+      else { a.addEventListener('click', function (e) { e.preventDefault(); }); }  // no link yet: do nothing instead of jumping/reloading
+    });
+
+    const navbar = document.getElementById('navbar');
+    const menuToggleBtn = document.getElementById('menuToggleBtn');
+    const menuCloseBtn = document.getElementById('menuCloseBtn');
+    const menuOverlay = document.getElementById('menuOverlay');
+    const drawerDropdownBtn = document.getElementById('drawerDropdownBtn');
+    const drawerSubmenu = document.getElementById('drawerSubmenu');
+
+    function openMobileMenu() {
+      document.body.classList.add('mobile-menu-open');
+    }
+
+    function closeMobileMenu() {
+      document.body.classList.remove('mobile-menu-open');
+    }
+
+    if (menuToggleBtn) menuToggleBtn.addEventListener('click', openMobileMenu);
+    if (menuCloseBtn) menuCloseBtn.addEventListener('click', closeMobileMenu);
+    if (menuOverlay) menuOverlay.addEventListener('click', closeMobileMenu);
+
+    if (drawerDropdownBtn) {
+      drawerDropdownBtn.addEventListener('click', () => {
+        drawerDropdownBtn.classList.toggle('active');
+        drawerSubmenu.classList.toggle('open');
+        
+        if (drawerSubmenu.classList.contains('open')) {
+          drawerSubmenu.style.maxHeight = drawerSubmenu.scrollHeight + "px";
+        } else {
+          drawerSubmenu.style.maxHeight = "0";
+        }
+      });
+    }
+
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 50) {
+        navbar.classList.add('scrolled');
+      } else {
+        navbar.classList.remove('scrolled');
+      }
+    }, { passive: true });
+  </script>
+<script>
+(function(){
+  /* portfolio preview: links stay on this page; only "Go to page" leaves */
+  document.addEventListener('click',function(e){
+    var a=e.target.closest('a');
+    if(!a||a.classList.contains('pf-live'))return;
+    var h=a.getAttribute('href')||'';
+    if(h.charAt(0)==='#'&&h.length>1){var t=document.querySelector(h);e.preventDefault();if(t)t.scrollIntoView({behavior:'smooth'});return}
+    e.preventDefault();
+  },true);
+  /* fade-up on scroll */
+  var els=document.querySelectorAll('#m360-home .hm-reveal');
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add('hm-in');io.unobserve(en.target)}})},{threshold:.12,rootMargin:'0px 0px -40px 0px'});
+    els.forEach(function(el){io.observe(el)});
+  } else els.forEach(function(el){el.classList.add('hm-in')});
+  /* newsletter (preview only) */
+  var sel=document.getElementById('hmInst');if(sel)sel.addEventListener('change',function(){sel.classList.add('has-value')});
+  var btn=document.getElementById('hmSubmit');
+  if(btn)btn.addEventListener('click',function(){var f=document.getElementById('hmForm'),ok=document.getElementById('hmSuccess');if(f)f.style.display='none';if(ok)ok.style.display='block'});
+})();
+</script>
+
+<style>
+.mobile-drawer{visibility:hidden;transition:right .3s cubic-bezier(.4,0,.2,1),visibility .3s}body.mobile-menu-open .mobile-drawer{visibility:visible}
+.pf-live{position:fixed;right:18px;bottom:18px;z-index:2147483000;display:inline-flex;align-items:center;gap:10px;padding:12px 20px 12px 16px;border-radius:999px;background:#fff;color:#111 !important;
+  font:700 14px/1 'Inter',system-ui,-apple-system,sans-serif;text-decoration:none !important;border:1px solid rgba(0,0,0,.08);
+  box-shadow:0 10px 30px -8px rgba(0,0,0,.35);transition:transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .25s}
+.pf-live:hover{transform:translateY(-2px) scale(1.04);box-shadow:0 16px 36px -10px rgba(0,0,0,.45)}
+.pf-live:active{transform:scale(.96)}
+.pf-dot{position:relative;width:10px;height:10px;border-radius:50%;background:#22c55e;flex:none}
+.pf-dot::before,.pf-dot::after{content:"";position:absolute;inset:0;border-radius:50%;background:#22c55e;animation:pfPulse 1.8s ease-out infinite}
+.pf-dot::after{animation-delay:.9s}
+@keyframes pfPulse{from{transform:scale(1);opacity:.7}to{transform:scale(3.2);opacity:0}}
+.pf-live svg{width:14px;height:14px;transition:transform .25s}
+.pf-live:hover svg{transform:translate(2px,-2px)}
+@media (prefers-reduced-motion:reduce){.pf-dot::before,.pf-dot::after{animation:none}}
+@media (max-width:640px){.pf-live{right:12px;bottom:12px;padding:11px 16px 11px 14px;font-size:13px}}
+</style>
+<a class="pf-live" href="https://www.music-threesixty.com/" target="_blank" rel="noopener"><span class="pf-dot" aria-hidden="true"></span>Go to page<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+
+</body>
+</html>
