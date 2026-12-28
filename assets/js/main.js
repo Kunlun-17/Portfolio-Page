@@ -425,7 +425,7 @@
       ts = {
         x: t.clientX, y: t.clientY,
         up: atEdge(sec, -1), down: atEdge(sec, 1),
-        inH: !!tgt.closest('.hscroll,.filters,.sphere,.sheet,.viewer,.lb,.tester,.box-canvas,.store-band,.apps.flyers')
+        inH: !!tgt.closest('.hscroll,.filters,.sheet,.viewer,.lb,.tester,.box-canvas,.store-band,.apps.flyers')
       };
     }, { passive: true });
     window.addEventListener('touchend', function (e) {
@@ -775,7 +775,7 @@
     window.addEventListener('pointermove', function (e) { mx = e.clientX; my = e.clientY; c.classList.remove('is-hidden'); c.classList.toggle('is-away', !(e.target && e.target.closest && e.target.closest('#hero'))); }, { passive: true });
     document.addEventListener('pointerleave', function () { c.classList.add('is-hidden'); });
     document.addEventListener('mouseover', function (e) {
-      var t = e.target.closest && e.target.closest('a,button,[data-cursor],.work-card,input,select,textarea,label,.sphere,[data-open]');
+      var t = e.target.closest && e.target.closest('a,button,[data-cursor],.work-card,input,select,textarea,label,[data-open]');
       c.classList.toggle('is-hover', !!t);
     });
     (function loop() {
@@ -804,67 +804,6 @@
       upd();
     });
   }
-
-  /* ------------------------------------------------------------------
-     3D tag sphere (skills)
-     ------------------------------------------------------------------ */
-  var Sphere = {
-    words: ['WordPress', 'Elementor', 'WooCommerce', 'Shopify', 'Kajabi', 'HTML5', 'CSS3', 'JavaScript', 'PHP', 'AJAX', 'JSON', 'WebGL', 'Zapier', 'Make.com', 'Kit', 'GTM', 'GA4', 'Meta Pixel', 'Technical SEO', 'WebP', 'UI / UX', 'ARIA', 'Photoshop', 'Canva'],
-    init: function () {
-      var el = $('#sphere'); if (!el) return;
-      this.el = el;
-      var n = this.words.length, self = this;
-      this.pts = this.words.map(function (w, i) {
-        var y = 1 - (i / (n - 1)) * 2, r = Math.sqrt(1 - y * y), th = Math.PI * (3 - Math.sqrt(5)) * i;
-        var s = document.createElement('span');
-        s.textContent = w; if (i % 4 === 1) s.className = 'hot';
-        el.appendChild(s);
-        return { x: Math.cos(th) * r, y: y, z: Math.sin(th) * r, el: s };
-      });
-      this.vx = 0.004; this.vy = 0.0015; this.tx = 0.004; this.ty = 0.0015;
-      var dragging = false, lx = 0, ly = 0;
-      el.addEventListener('pointerdown', function (e) { dragging = true; lx = e.clientX; ly = e.clientY; try { el.setPointerCapture(e.pointerId); } catch (x) {} });
-      el.addEventListener('pointermove', function (e) {
-        if (dragging) {
-          self.vx = (e.clientX - lx) * 0.004; self.vy = (e.clientY - ly) * 0.004; lx = e.clientX; ly = e.clientY;
-        } else if (finePointer) {
-          var r = el.getBoundingClientRect();
-          self.tx = ((e.clientX - r.left) / r.width - .5) * 0.02; self.ty = ((e.clientY - r.top) / r.height - .5) * 0.02;
-        }
-      });
-      var stop = function () { dragging = false; };
-      el.addEventListener('pointerup', stop); el.addEventListener('pointercancel', stop);
-      el.addEventListener('pointerleave', function () { self.tx = 0.004; self.ty = 0.0015; });
-      this.layout(); window.addEventListener('resize', debounce(function () { self.layout(); }, 150));
-      this.render();
-      var loop = function () {
-        if (sectionActive('skills') && !document.hidden) { self.step(); self.render(); }
-        requestAnimationFrame(loop);
-      };
-      requestAnimationFrame(loop);
-    },
-    layout: function () { this.R = Math.min(this.el.clientWidth, this.el.clientHeight) * (isMobile() ? 0.42 : 0.38); },
-    step: function () {
-      this.vx += (this.tx - this.vx) * 0.04; this.vy += (this.ty - this.vy) * 0.04;
-      var ay = reduced ? 0 : this.vx, ax = reduced ? 0 : this.vy;
-      var cy = Math.cos(ay), sy = Math.sin(ay), cx = Math.cos(ax), sx = Math.sin(ax);
-      this.pts.forEach(function (p) {
-        var x = p.x * cy + p.z * sy, z = -p.x * sy + p.z * cy;
-        var y = p.y * cx - z * sx; z = p.y * sx + z * cx;
-        p.x = x; p.y = y; p.z = z;
-      });
-    },
-    render: function () {
-      var R = this.R;
-      this.pts.forEach(function (p) {
-        var depth = (p.z + 1) / 2, sc = 0.55 + depth * 0.6;
-        p.el.style.transform = 'translate(-50%,-50%) translate3d(' + (p.x * R).toFixed(1) + 'px,' + (p.y * R).toFixed(1) + 'px,0) scale(' + sc.toFixed(3) + ')';
-        p.el.style.opacity = (0.18 + depth * 0.82).toFixed(2);
-        p.el.style.zIndex = Math.round(depth * 100);
-        p.el.style.filter = depth < .35 ? 'blur(' + ((0.35 - depth) * 4).toFixed(1) + 'px)' : 'none';
-      });
-    }
-  };
 
   /* ------------------------------------------------------------------
      HERO — hand-written WebGL: morphing iridescent orb, wireframe shell,
@@ -1218,11 +1157,6 @@
       }
       if (ti < CODE.length) setTimeout(step, 16 + Math.random() * 30);
     })();
-  }
-  function buildMarquee() {
-    var items = ['WordPress', 'Elementor Pro', 'WooCommerce', 'Shopify', 'Kajabi', 'HTML5', 'CSS3', 'JavaScript', 'PHP', 'AJAX', 'WebGL', 'Web & Mobile Apps', 'Zapier', 'Make.com', 'Kit', 'GTM', 'GA4', 'Meta Pixel', 'Technical SEO', 'WebP Optimization', 'Brand Identity', 'Packaging Design', 'Print & Invitations', 'Video Editing'];
-    var html = items.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('');
-    var mq = $('#heroMarquee'); if (mq) mq.innerHTML = html + html;
   }
   function runPreloader() {
     /* Intro: each name flickers through typefaces, then exits; ends on a heavy "DaFreTa" and lifts away */
@@ -2500,23 +2434,8 @@
       var self = this;
       $('#wsDots').innerHTML = this.list.map(function (p, i) { return '<button type="button" data-i="' + i + '" aria-label="Show ' + esc(p.title) + '"></button>'; }).join('');
       $('#wsTot').textContent = pad2(this.list.length);
-      this.stats();
       this.paint(); if (this.mounted) this.fill();
       this.el.style.setProperty('--auto', this.autoMs + 'ms');
-    },
-    stats: function () {
-      var l = this.list, tech = {};
-      l.forEach(function (p) { techList(p.tech).forEach(function (t) { tech[t.toLowerCase()] = 1; }); });
-      var vals = { p: l.length, l: l.filter(function (p) { return !!p.html; }).length, t: Object.keys(tech).length };
-      $$('#wStats [data-k]').forEach(function (b) { b.dataset.target = vals[b.dataset.k]; if (!b.dataset.done) b.textContent = '0'; else b.textContent = vals[b.dataset.k]; });
-    },
-    countUp: function () {
-      $$('#wStats [data-k]').forEach(function (b) {
-        if (b.dataset.done) return; b.dataset.done = 1;
-        var n = +b.dataset.target || 0;
-        if (reduced) { b.textContent = n; return; }
-        tween(1300, function (p) { b.textContent = Math.round(n * p); }, ease.outCubic);
-      });
     },
     lockHeights: function () {
       var t = $('#wsTitle'), d = $('#wsDesc'), te = $('#wsTech'), info = t && t.closest('.ws-info');
@@ -2548,7 +2467,7 @@
       $$('#wsDots button').forEach(function (b, i) { b.classList.toggle('on', i === this.i); b.classList.remove('on'); void b.offsetWidth; b.classList.toggle('on', i === this.i); }, this);
       this.elapsed = 0;
     },
-    mount: function () { if (this.mounted || !this.list.length) return; this.mounted = true; this.fill(); this.countUp(); var self = this; if (!this.rsz) { this.rsz = 1; window.addEventListener('resize', debounce(function () { self.lockW = 0; self.lockHeights(); }, 150)); } },
+    mount: function () { if (this.mounted || !this.list.length) return; this.mounted = true; this.fill(); var self = this; if (!this.rsz) { this.rsz = 1; window.addEventListener('resize', debounce(function () { self.lockW = 0; self.lockHeights(); }, 150)); } },
     unmount: function () { this.mounted = false; this.active = false; $('#wsDesk').innerHTML = ''; $('#wsMob').innerHTML = ''; },
     fill: function () {
       var p = this.list[this.i]; if (!p) return;
@@ -2608,10 +2527,9 @@
 
     Sheet.init();
     Hook.init(); Timeline.init(); Steps.init();
-    buildMarquee();
     buildDeckUI();
     Thumbs.init(); Viewer.init(); Work.init(); AppShow.init(); Feat.init();
-    initContact(); initHScrollDots(); Tabs.init(); Sphere.init(); Spotlight.init();
+    initContact(); initHScrollDots(); Tabs.init(); Spotlight.init();
     Lightbox.init(); Design.init();
     $$('.tilt').forEach(function (el) { Tilt.bind(el); });
     initMagnetic(); initCursor();
