@@ -1791,7 +1791,6 @@ body[data-mode="slides"] main > .slide > .line-grid{position:fixed}
 .email-copy .ic{width:18px;height:18px}
 .email-copy:hover{border-color:rgba(129,140,248,.5);background:rgba(99,102,241,.12);color:#fff}
 .email-copy.done{border-color:rgba(16,185,129,.5);background:rgba(16,185,129,.12);color:#a7f3d0}
-.copyable{-webkit-user-select:text;user-select:text;cursor:text}
 /* ---- Featured spotlight: clear "you are here" dots, no countdown fill; steady preview button ---- */
 .ws-dots button{transition:background .35s,box-shadow .35s,flex-grow .45s var(--ease),max-width .45s var(--ease)}
 .ws-dots button.on{flex-grow:2.2;max-width:96px;background:var(--grad);box-shadow:0 0 0 1px rgba(165,180,252,.35),0 0 14px rgba(99,102,241,.8),0 0 28px rgba(6,182,212,.35)}
