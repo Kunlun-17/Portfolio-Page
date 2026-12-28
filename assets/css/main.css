@@ -1698,11 +1698,11 @@ body[data-nav-theme="light"] .deck-btn{background:rgba(255,255,255,.85);color:va
 }
 
 /* ======================= CLIENTS · social proof ======================= */
-.cl-sgma{background-image:url(../../pf-assets/fc4be06b5d56.webp)}
-.cl-nca{background-image:url(../../pf-assets/ebb23ed03fae.webp)}
-.cl-m360{background-image:url(../../pf-assets/4b04830f4734.webp)}
-.cl-pausa{background-image:url(../../pf-assets/4672be45157a.webp)}
-.cl-dca{background-image:url(../../pf-assets/e94535054718.webp)}
+.cl-sgma{background-image:url(../images/clients/strausbaugh-guitar-music-academy.webp)}
+.cl-nca{background-image:url(../images/clients/nelson-chen-arts.webp)}
+.cl-m360{background-image:url(../images/clients/music360.webp)}
+.cl-pausa{background-image:url(../images/clients/pausa-properties.webp)}
+.cl-dca{background-image:url(../images/clients/digital-clarinet-academy.webp)}
 
 .clients{position:relative;margin-top:96px}
 .cl-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px 40px;flex-wrap:wrap;margin-bottom:34px}

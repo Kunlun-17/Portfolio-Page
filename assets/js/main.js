@@ -186,9 +186,10 @@
   // Card thumbnails: hidden scrollbars plus a slow auto-scroll the card turns on while hovered.
   var THUMB_INJECT = '<style>html,body{scrollbar-width:none!important}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important}html{scroll-behavior:auto!important}</style>' +
     '<script>(function(){var on=false,dir=1,y=0,last=0,pause=900;function step(t){var dt=Math.min(50,t-(last||t));last=t;if(on){var max=Math.max(0,(document.scrollingElement||document.documentElement).scrollHeight-innerHeight);if(pause>0)pause-=dt;else{y+=dir*dt*.11;if(y>=max){y=max;dir=-1;pause=1400}else if(y<=0){y=0;dir=1;pause=1400}}window.scrollTo(0,y)}requestAnimationFrame(step)}requestAnimationFrame(step);addEventListener("message",function(e){var d=e.data||{};if(d.dz!=="scroll")return;on=!!d.on;if(!on&&d.reset){y=0;dir=1;pause=900;window.scrollTo(0,0)}})})();<\/script>';
-  var PF_ASSETS = new URL('pf-assets/', document.baseURI).href;
+  // Project files reference ../assets/... so they also open on their own; previews need absolute URLs.
+  var ASSET_BASE = new URL('assets/', document.baseURI).href;
   function prepareHtml(html, thumb) {
-    var h = optimizeHtml(html).html.split('pf-assets/').join(PF_ASSETS), inj = thumb ? THUMB_INJECT : FRAME_INJECT;
+    var h = optimizeHtml(html).html.split('../assets/').join(ASSET_BASE), inj = thumb ? THUMB_INJECT : FRAME_INJECT;
     if (HEAD_RE.test(h)) return h.replace(HEAD_RE, function (m) { return m + inj; });
     return inj + h;
   }
