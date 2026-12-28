@@ -1,7 +1,5 @@
 /* =====================================================================
    DAFRETA PORTFOLIO — app script
-   Everything runs after DOMContentLoaded so the page source can be
-   captured untouched (used by the admin "Publish" export).
    ===================================================================== */
 (function () {
   'use strict';
@@ -10,11 +8,7 @@
      CONFIG — edit these
      ------------------------------------------------------------------ */
   var CONFIG = {
-    email: 'Df.dafreta@gmail.com',      // ← your email (contact form + link)
-    apiUrl: 'portfolio-api.php',        // optional PHP file for instant publishing
-    adminUser: 'david',
-    // sha256("dafreta|<user>|<password>") — run dafretaHash('user','pass') in the console to make a new one
-    adminHash: '27cb2f59e362f2e061e3af4391df422ec6bbec08862edc6079b2d4e06b55853d'
+    email: 'Df.dafreta@gmail.com'   // contact form + mailto link
   };
 
   /* ------------------------------------------------------------------
@@ -57,44 +51,6 @@
     })(start);
   }
 
-  /* Compact SHA-256 (works on http/file:// where crypto.subtle is unavailable) */
-  function sha256(str) {
-    var s = unescape(encodeURIComponent(str));
-    var K = [], H = [], p = 0, n, i, j;
-    var isPrime = function (x) { for (var d = 2; d * d <= x; d++) if (x % d === 0) return false; return true; };
-    for (n = 2; p < 64; n++) if (isPrime(n)) { if (p < 8) H[p] = (Math.pow(n, 1 / 2) * 4294967296) | 0; K[p++] = (Math.pow(n, 1 / 3) * 4294967296) | 0; }
-    var words = [], len = s.length;
-    for (i = 0; i < len; i++) words[i >> 2] |= s.charCodeAt(i) << ((3 - (i & 3)) * 8);
-    words[len >> 2] |= 0x80 << ((3 - (len & 3)) * 8);
-    words[(((len + 8) >> 6) << 4) + 15] = len * 8;
-    var hash = H.slice(), W = [];
-    for (j = 0; j < words.length; j += 16) {
-      var old = hash.slice();
-      for (i = 0; i < 64; i++) {
-        if (i < 16) W[i] = words[j + i] | 0;
-        else {
-          var w15 = W[i - 15], w2 = W[i - 2];
-          var s0 = ((w15 >>> 7) | (w15 << 25)) ^ ((w15 >>> 18) | (w15 << 14)) ^ (w15 >>> 3);
-          var s1 = ((w2 >>> 17) | (w2 << 15)) ^ ((w2 >>> 19) | (w2 << 13)) ^ (w2 >>> 10);
-          W[i] = (W[i - 16] + s0 + W[i - 7] + s1) | 0;
-        }
-        var a = hash[0], e = hash[4];
-        var S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
-        var ch = (e & hash[5]) ^ (~e & hash[6]);
-        var t1 = (hash[7] + S1 + ch + K[i] + W[i]) | 0;
-        var S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
-        var maj = (a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]);
-        var t2 = (S0 + maj) | 0;
-        hash = [(t1 + t2) | 0].concat(hash);
-        hash[4] = (hash[4] + t1) | 0;
-        hash.length = 8;
-      }
-      for (i = 0; i < 8; i++) hash[i] = (hash[i] + old[i]) | 0;
-    }
-    return hash.map(function (h) { return ('00000000' + (h >>> 0).toString(16)).slice(-8); }).join('');
-  }
-  window.dafretaHash = function (u, p) { return sha256('dafreta|' + String(u).trim().toLowerCase() + '|' + p); };
-
   /* ------------------------------------------------------------------
      Toasts
      ------------------------------------------------------------------ */
@@ -131,7 +87,6 @@
       el.classList.remove('open');
       setTimeout(function () { if (!el.classList.contains('open')) el.hidden = true; }, 480);
       if (!this.stack.length && !Viewer.isOpen) document.body.classList.remove('has-modal');
-      if (el.id === 'editorSheet') Editor.onClose();
     },
     isOpen: function () { return this.stack.length > 0; },
     init: function () {
@@ -172,124 +127,17 @@
   };
 
   /* ------------------------------------------------------------------
-     Storage: IndexedDB key/value (admin drafts in static mode)
-     ------------------------------------------------------------------ */
-  var IDB = (function () {
-    var dbp = null;
-    function open() {
-      if (dbp) return dbp;
-      dbp = new Promise(function (res, rej) {
-        try {
-          var r = indexedDB.open('dafreta-portfolio', 1);
-          r.onupgradeneeded = function () { r.result.createObjectStore('kv'); };
-          r.onsuccess = function () { res(r.result); };
-          r.onerror = function () { rej(r.error); };
-        } catch (e) { rej(e); }
-      });
-      return dbp;
-    }
-    function tx(mode, fn) {
-      return open().then(function (db) {
-        return new Promise(function (res, rej) {
-          var t = db.transaction('kv', mode), req = fn(t.objectStore('kv'));
-          t.oncomplete = function () { res(req && req.result); };
-          t.onerror = t.onabort = function () { rej(t.error); };
-        });
-      });
-    }
-    return {
-      get: function (k) { return tx('readonly', function (s) { return s.get(k); }); },
-      set: function (k, v) { return tx('readwrite', function (s) { return s.put(v, k); }); },
-      del: function (k) { return tx('readwrite', function (s) { return s.delete(k); }); }
-    };
-  })();
-
-  function fetchJSON(url, opts, timeout) {
-    var ctrl = window.AbortController ? new AbortController() : null;
-    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, timeout || 8000) : null;
-    opts = opts || {};
-    if (ctrl) opts.signal = ctrl.signal;
-    opts.credentials = 'same-origin';
-    opts.cache = 'no-store';
-    return fetch(url, opts).then(function (r) {
-      clearTimeout(timer);
-      var ct = r.headers.get('content-type') || '';
-      if (ct.indexOf('json') === -1) throw new Error('not json');
-      return r.json();
-    });
-  }
-
-  /* ------------------------------------------------------------------
-     Project store — "static" (file + browser drafts) or "server" (PHP)
+     Project store
      ------------------------------------------------------------------ */
   var Store = {
-    mode: 'static', published: [], working: null, isAdmin: false, csrf: null,
-    get list() { return (this.isAdmin && this.working) ? this.working : this.published; },
+    list: [],
     byId: function (id) { return this.list.filter(function (p) { return p.id === id; })[0]; },
     init: function () {
-      var self = this, el = $('#projects-data');
-      try { self.published = JSON.parse((el && el.textContent.trim()) || '[]'); } catch (e) { self.published = []; }
-      var tryServer = /^https?:$/.test(location.protocol)
-        ? fetchJSON(CONFIG.apiUrl + '?action=list', {}, 3500).then(function (r) {
-            if (r && r.ok) {
-              self.mode = 'server';
-              if (Array.isArray(r.projects)) self.published = r.projects;
-              self.isAdmin = !!r.admin; self.csrf = r.csrf || null;
-            }
-          }).catch(function () {})
-        : Promise.resolve();
-      return tryServer.then(function () {
-        if (self.mode === 'static' && ss.get('dafreta_admin') === '1') {
-          self.isAdmin = true;
-          return self.loadDrafts();
-        }
-      });
-    },
-    loadDrafts: function () {
-      var self = this;
-      return IDB.get('working').then(function (w) {
-        self.working = Array.isArray(w) ? w : clone(self.published);
-      }).catch(function () { self.working = clone(self.published); });
-    },
-    isDraft: function (p) {
-      if (this.mode !== 'static' || !this.isAdmin) return false;
-      var pub = this.published.filter(function (x) { return x.id === p.id; })[0];
-      return !pub || pub.updatedAt !== p.updatedAt;
-    },
-    pendingCount: function () {
-      if (this.mode !== 'static' || !this.working) return 0;
-      var pubMap = {}, n = 0, self = this;
-      this.published.forEach(function (p) { pubMap[p.id] = p.updatedAt; });
-      this.working.forEach(function (p) { if (pubMap[p.id] !== p.updatedAt) n++; delete pubMap[p.id]; });
-      n += Object.keys(pubMap).length;
-      return n;
-    },
-    commit: function (list) {
-      var self = this;
-      if (this.mode === 'server') {
-        return api('save', { projects: list }).then(function (r) {
-          if (!r.ok) throw new Error(r.error || 'Save failed');
-          self.published = list;
-        });
-      }
-      this.working = list;
-      return IDB.set('working', list).catch(function () {
-        toast('Browser storage is unavailable — changes last until you close this tab', 'err', 5000);
-      });
-    },
-    discard: function () {
-      this.working = clone(this.published);
-      return IDB.del('working').catch(function () {});
+      var el = $('#projects-data');
+      try { this.list = JSON.parse((el && el.textContent.trim()) || '[]'); } catch (e) { this.list = []; }
+      return Promise.resolve();
     }
   };
-
-  function api(action, body) {
-    return fetchJSON(CONFIG.apiUrl + '?action=' + action, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': Store.csrf || '' },
-      body: JSON.stringify(body || {})
-    }, 60000).catch(function (e) { return { ok: false, error: 'Could not reach the server (' + e.message + ')' }; });
-  }
 
   /* ------------------------------------------------------------------
      HTML helpers — optimize on upload, prepare for iframes
@@ -312,44 +160,6 @@
     return { html: h, notes: notes };
   }
 
-  var TECH_RULES = [
-    ['GSAP', /gsap|greensock|TweenMax/i], ['Three.js', /three(\.module)?(\.min)?\.js|new THREE\./i], ['Tailwind', /tailwind/i],
-    ['Bootstrap', /bootstrap(\.min)?\.(css|js)/i], ['React', /react(-dom)?(\.production)?(\.min)?\.js|ReactDOM/i],
-    ['Vue', /vue(\.global)?(\.prod)?(\.min)?\.js|createApp\(/i], ['Alpine.js', /alpinejs|x-data=/i], ['jQuery', /jquery/i],
-    ['Swiper', /swiper/i], ['AOS', /aos(\.min)?\.(css|js)|data-aos=/i], ['Lenis', /lenis/i], ['Chart.js', /chart(\.umd)?(\.min)?\.js|new Chart\(/i],
-    ['Lottie', /lottie/i], ['Font Awesome', /font-?awesome/i]
-  ];
-  function analyzeHtml(h) {
-    var out = { title: '', desc: '', tech: [], imgs: 0, kb: 0, tag: 'Landing Page' };
-    try {
-      var doc = new DOMParser().parseFromString(h, 'text/html');
-      var t = doc.querySelector('title');
-      out.title = t ? t.textContent.trim() : '';
-      if (/^untitled$/i.test(out.title)) out.title = '';
-      if (!out.title) { var h1 = doc.querySelector('h1,h2'); if (h1) out.title = h1.textContent.replace(/\s+/g, ' ').trim().slice(0, 60); }
-      var md = doc.querySelector('meta[name="description" i]');
-      var desc = md ? md.getAttribute('content') : '';
-      if (!desc) {
-        var ps = doc.querySelectorAll('p');
-        for (var i = 0; i < ps.length; i++) { var tx = ps[i].textContent.replace(/\s+/g, ' ').trim(); if (tx.length > 40) { desc = tx; break; } }
-      }
-      out.desc = (desc || '').replace(/\s+/g, ' ').trim();
-      if (out.desc.length > 170) out.desc = out.desc.slice(0, 167).replace(/\s+\S*$/, '') + '…';
-      out.imgs = doc.images.length;
-    } catch (e) {}
-    var tech = ['HTML5', 'CSS3'];
-    if (/<script/i.test(h)) tech.push('JavaScript');
-    TECH_RULES.forEach(function (r) { if (r[1].test(h) && tech.length < 6) tech.push(r[0]); });
-    out.tech = tech;
-    out.kb = new Blob([h]).size / 1024;
-    var hay = (out.title + ' ' + h.slice(0, 20000)).toLowerCase();
-    if (/add to cart|checkout|shop now|add-to-cart|\bcart\b/.test(hay)) out.tag = 'E-Commerce Storefront';
-    else if (/dashboard|analytics|admin panel/.test(hay)) out.tag = 'Web Application';
-    else if (/portfolio/.test(hay)) out.tag = 'Portfolio';
-    else if (/<nav[\s>]/.test(hay) && (hay.match(/<section/g) || []).length > 4) out.tag = 'Business Website';
-    return out;
-  }
-
   var FRAME_INJECT = '<script>(function(){var d=document;if(d.__noSteal)return;d.__noSteal=1;function no(e){e.preventDefault();e.stopPropagation();return false}d.addEventListener("contextmenu",no,true);d.addEventListener("dragstart",function(e){var t=e.target;if(t&&t.nodeType===1&&!t.closest("[draggable=true]"))no(e)},true);d.addEventListener("selectstart",function(e){var t=e.target;t=t&&t.nodeType===3?t.parentNode:t;if(!(t&&t.closest&&t.closest("input,textarea,select,[contenteditable],[contenteditable=true],.copyable")))no(e)},true);d.addEventListener("keydown",function(e){var k=(e.key||"").toLowerCase(),c=e.ctrlKey||e.metaKey;if(k==="f12"||(c&&e.shiftKey&&(k==="i"||k==="j"||k==="c"))||(c&&(k==="u"||k==="s"))||(e.metaKey&&e.altKey&&(k==="i"||k==="j"||k==="u")))no(e)},true);var s=d.createElement("style");s.textContent="html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}input,textarea,select,[contenteditable],.copyable{-webkit-user-select:text;user-select:text}img,svg,canvas,video,picture,a{-webkit-user-drag:none}";(d.head||d.documentElement).appendChild(s);})();<\/script><script>(function(){window.addEventListener("click",function(e){if(e.defaultPrevented)return;var a=e.target&&e.target.closest?e.target.closest("a[href]"):null;if(!a)return;var h=a.getAttribute("href")||"";if(h.charAt(0)==="#"){e.preventDefault();var id=decodeURIComponent(h.slice(1));var el=id?document.getElementById(id):null;if(el)el.scrollIntoView({behavior:"smooth"});else window.scrollTo({top:0,behavior:"smooth"});}else if(/^(https?:|mailto:|tel:)/i.test(h)){e.preventDefault();window.open(a.href,"_blank","noopener");}else if(!/^javascript:/i.test(h)){e.preventDefault();}});})();<\/script>';
   var THUMB_INJECT = '<script>(function(){var d=document;if(d.__noSteal)return;d.__noSteal=1;function no(e){e.preventDefault();e.stopPropagation();return false}d.addEventListener("contextmenu",no,true);d.addEventListener("dragstart",function(e){var t=e.target;if(t&&t.nodeType===1&&!t.closest("[draggable=true]"))no(e)},true);d.addEventListener("selectstart",function(e){var t=e.target;t=t&&t.nodeType===3?t.parentNode:t;if(!(t&&t.closest&&t.closest("input,textarea,select,[contenteditable],[contenteditable=true],.copyable")))no(e)},true);d.addEventListener("keydown",function(e){var k=(e.key||"").toLowerCase(),c=e.ctrlKey||e.metaKey;if(k==="f12"||(c&&e.shiftKey&&(k==="i"||k==="j"||k==="c"))||(c&&(k==="u"||k==="s"))||(e.metaKey&&e.altKey&&(k==="i"||k==="j"||k==="u")))no(e)},true);var s=d.createElement("style");s.textContent="html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}input,textarea,select,[contenteditable],.copyable{-webkit-user-select:text;user-select:text}img,svg,canvas,video,picture,a{-webkit-user-drag:none}";(d.head||d.documentElement).appendChild(s);})();<\/script><style>html,body{scrollbar-width:none!important}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important}html{scroll-behavior:auto!important}</style>' +
     '<script>(function(){var on=false,dir=1,y=0,last=0,pause=900;function step(t){var dt=Math.min(50,t-(last||t));last=t;if(on){var max=Math.max(0,(document.scrollingElement||document.documentElement).scrollHeight-innerHeight);if(pause>0)pause-=dt;else{y+=dir*dt*.11;if(y>=max){y=max;dir=-1;pause=1400}else if(y<=0){y=0;dir=1;pause=1400}}window.scrollTo(0,y)}requestAnimationFrame(step)}requestAnimationFrame(step);addEventListener("message",function(e){var d=e.data||{};if(d.dz!=="scroll")return;on=!!d.on;if(!on&&d.reset){y=0;dir=1;pause=900;window.scrollTo(0,0)}})})();<\/script>';
@@ -359,8 +169,6 @@
     if (HEAD_RE.test(h)) return h.replace(HEAD_RE, function (m) { return m + inj; });
     return inj + h;
   }
-  var safeJSON = function (v) { return JSON.stringify(v).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029'); };
-  var newId = function () { return 'p_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); };
   var techList = function (s) { return String(s || '').split(/\s*[,/·|]\s*/).filter(Boolean); };
 
   /* ------------------------------------------------------------------
@@ -1563,11 +1371,8 @@
       var self = this, grid = $('#workGrid');
       grid.setAttribute('data-reveal-group', '');
       grid.addEventListener('click', function (e) {
-        var act = e.target.closest('[data-act]'), card = e.target.closest('.work-card');
-        if (!card) return;
-        var p = Store.byId(card.dataset.id);
-        if (act) { e.stopPropagation(); if (act.dataset.act === 'edit') Editor.open(p); else Admin.remove(p); return; }
-        self.open(p);
+        var card = e.target.closest('.work-card');
+        if (card) self.open(Store.byId(card.dataset.id));
       });
       grid.addEventListener('keydown', function (e) {
         if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('work-card')) { e.preventDefault(); self.open(Store.byId(e.target.dataset.id)); }
@@ -1579,14 +1384,14 @@
     },
     open: function (p) {
       if (!p) return;
-      if (!p.html) { toast(Store.isAdmin ? 'No HTML attached yet — use Edit to add it' : 'The live preview for this project is coming soon', 'ok'); return; }
+      if (!p.html) { toast('The live preview for this project is coming soon', 'ok'); return; }
       Viewer.open(p.id);
     },
     card: function (p, i) {
-      var has = !!p.html, draft = Store.isDraft(p);
+      var has = !!p.html;
       var media = p.cover ? '<img src="' + esc(p.cover) + '" alt="' + esc(p.title) + ' preview" loading="lazy" decoding="async">'
         : has ? '<div class="wc-live" data-live></div>' : '<div class="wc-ph">' + icon('fileCode') + '</div>';
-      var badges = (has ? '<span class="chip"><i></i>Live preview</span>' : '<span class="chip soon"><i></i>Coming soon</span>') + (draft ? '<span class="chip draft">Unpublished</span>' : '');
+      var badges = (has ? '<span class="chip"><i></i>Live preview</span>' : '<span class="chip soon"><i></i>Coming soon</span>');
       var tech = techList(p.tech).slice(0, 4).map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('');
       return '<article class="work-card tilt" data-id="' + esc(p.id) + '" tabindex="0" role="button" aria-label="Open ' + esc(p.title) + ' preview">' +
         '<div class="wc-media">' + media + '<div class="wc-shade"></div>' + '<span class="wc-num mono">' + pad2((i || 0) + 1) + '</span>' + (has ? '<span class="wc-scrollhint mono">live page · scrolling</span>' : '') +
@@ -1597,11 +1402,9 @@
         '<div class="wc-body"><span class="wc-tag">' + esc(p.tag || 'Project') + '</span><h3>' + esc(p.title) + '</h3>' +
         '<p>' + esc(p.desc || '') + '</p>' +
         '<div class="wc-meta"><div class="wc-tech">' + tech + '</div><span class="wc-link">' + (has ? 'View live ' + icon('arrowRight') : 'Soon') + '</span></div></div>' +
-        '<div class="wc-admin admin-only"><button type="button" data-act="edit" aria-label="Edit ' + esc(p.title) + '" title="Edit">' + icon('edit') + '</button>' +
-        '<button type="button" class="del" data-act="del" aria-label="Delete ' + esc(p.title) + '" title="Delete">' + icon('trash') + '</button></div>' +
         '</article>';
     },
-    render: function (newId) {
+    render: function () {
       var list = Store.list, self = this, grid = $('#workGrid');
       var counts = {}; list.forEach(function (p) { var t = p.tag || 'Project'; counts[t] = (counts[t] || 0) + 1; });
       var tags = Object.keys(counts);
@@ -1619,13 +1422,9 @@
       });
       $$('.work-card', grid).forEach(function (c) {
         Tilt.bind(c); Thumbs.observe(c); bindCardScroll(c);
-        if (c.dataset.id === newId) c.classList.add('is-new');
       });
       if (mode === 'slides' && IDS[cur] === 'work') Thumbs.mountAll();
       Spotlight.render();
-      var dl = $('#tagList');
-      var defaults = ['Product Landing Page', 'Landing Page', 'Business Website', 'Web Application', 'E-Commerce Storefront', 'Portfolio'];
-      dl.innerHTML = tags.concat(defaults).filter(function (v, i, a) { return a.indexOf(v) === i; }).map(function (t) { return '<option value="' + esc(t) + '">'; }).join('');
     }
   };
 
@@ -1821,261 +1620,6 @@
       else if (e.key === '1') this.setDevice('desktop');
       else if (e.key === '2') this.setDevice('tablet');
       else if (e.key === '3') this.setDevice('mobile');
-    }
-  };
-
-  /* ------------------------------------------------------------------
-     Admin: login, dock, delete, publish
-     ------------------------------------------------------------------ */
-  var Admin = {
-    init: function () {
-      var self = this;
-      $('#adminLockBtn').addEventListener('click', function () { if (Store.isAdmin) navigateTo('work'); else self.openLogin(); });
-      $('#addHtmlBtn').addEventListener('click', function () { Editor.open(null); });
-      $('#adAdd').addEventListener('click', function () { Editor.open(null); });
-      $('#adPublish').addEventListener('click', function () { self.publish(); });
-      $('#adDiscard').addEventListener('click', function () { self.discard(); });
-      $('#adLogout').addEventListener('click', function () { self.logout(); });
-      $('#loginForm').addEventListener('submit', function (e) { e.preventDefault(); self.submitLogin(); });
-      window.addEventListener('hashchange', function () { if (location.hash === '#admin') self.openLogin(); });
-      if (Store.isAdmin) this.enterUI();
-    },
-    openLogin: function () {
-      if (Store.isAdmin) { toast('You are already signed in'); return; }
-      $('#loginError').textContent = ''; $('#loginForm').reset();
-      Sheet.open($('#loginSheet'));
-    },
-    submitLogin: function () {
-      var u = $('#loginUser').value.trim().toLowerCase(), p = $('#loginPass').value, self = this, btn = $('#loginSubmit');
-      var fail = function (msg) {
-        $('#loginError').textContent = msg || 'Incorrect username or password';
-        var pnl = $('#loginSheet .sheet-panel'); pnl.classList.remove('shake'); void pnl.offsetWidth; pnl.classList.add('shake');
-      };
-      if (!u || !p) return fail('Enter your username and password');
-      btn.disabled = true;
-      var done = function () {
-        btn.disabled = false;
-        Store.isAdmin = true;
-        Sheet.close($('#loginSheet'));
-        if (location.hash === '#admin') history.replaceState(null, '', location.pathname + location.search);
-        self.enterUI(); Work.render();
-        toast('Signed in — you can now add HTML projects');
-        if (mode === 'none') setMode('scroll', { target: IDS.indexOf('work') }); else navigateTo('work');
-      };
-      if (Store.mode === 'server') {
-        api('login', { username: u, password: p }).then(function (r) {
-          if (!r.ok) { btn.disabled = false; return fail(r.error); }
-          Store.csrf = r.csrf; done();
-        });
-      } else {
-        setTimeout(function () {
-          if (u !== CONFIG.adminUser || window.dafretaHash(u, p) !== CONFIG.adminHash) { btn.disabled = false; return fail(); }
-          ss.set('dafreta_admin', '1');
-          Store.loadDrafts().then(done);
-        }, 350);
-      }
-    },
-    enterUI: function () {
-      document.body.classList.add('is-admin');
-      $('#adminDock').hidden = false;
-      this.updateDock();
-    },
-    logout: function () {
-      var finish = function () {
-        Store.isAdmin = false; Store.working = null; Store.csrf = null;
-        ss.del('dafreta_admin');
-        document.body.classList.remove('is-admin');
-        $('#adminDock').hidden = true;
-        Work.render(); toast('Signed out');
-      };
-      if (Store.mode === 'server') api('logout').then(finish); else finish();
-    },
-    updateDock: function () {
-      var st = $('#adStatus'), server = Store.mode === 'server';
-      $('#adPublish').hidden = server; $('#adDiscard').hidden = true;
-      if (server) { st.textContent = 'Live · changes publish instantly'; st.classList.remove('pending'); return; }
-      var n = Store.pendingCount();
-      st.textContent = n ? n + ' unpublished change' + (n > 1 ? 's' : '') : 'Everything published';
-      st.classList.toggle('pending', n > 0);
-      $('#adDiscard').hidden = n === 0;
-    },
-    save: function (list, newId, msg) {
-      var self = this;
-      return Store.commit(list).then(function () {
-        Work.render(newId); self.updateDock();
-        if (msg) toast(msg);
-      }).catch(function (e) { toast(e.message || 'Could not save', 'err', 5000); throw e; });
-    },
-    remove: function (p) {
-      if (!p || !Store.isAdmin) return;
-      if (!window.confirm('Delete “' + p.title + '” from Selected Works?')) return;
-      this.save(Store.list.filter(function (x) { return x.id !== p.id; }), null, 'Project deleted').catch(function () {});
-    },
-    discard: function () {
-      var n = Store.pendingCount(), self = this;
-      if (!n || !window.confirm('Discard ' + n + ' unpublished change' + (n > 1 ? 's' : '') + '?')) return;
-      Store.discard().then(function () { Work.render(); self.updateDock(); toast('Changes discarded'); });
-    },
-    publish: function () {
-      var src = window.__DAFRETA_SRC__;
-      if (!src) { toast('Could not read the page source to publish', 'err'); return; }
-      try {
-        var doc = new DOMParser().parseFromString(src, 'text/html');
-        var data = doc.getElementById('projects-data');
-        data.textContent = '\n' + safeJSON(Store.list) + '\n';
-        var out = '<!DOCTYPE html>\n' + doc.documentElement.outerHTML;
-        var a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob([out], { type: 'text/html' }));
-        a.download = 'index.html';
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(function () { URL.revokeObjectURL(a.href); }, 30000);
-        var n = Store.list.length;
-        $('#pubText').innerHTML = 'The file <b>index.html</b> now has your ' + n + ' project' + (n === 1 ? '' : 's') + ' built in.';
-        Sheet.open($('#publishSheet'));
-      } catch (e) { toast('Publishing failed: ' + e.message, 'err', 5000); }
-    }
-  };
-
-  /* ------------------------------------------------------------------
-     Admin: Add / Edit HTML editor
-     ------------------------------------------------------------------ */
-  var Editor = {
-    editing: null, html: '', cover: '', auto: {}, dev: 'desktop', src: 'file',
-    init: function () {
-      var self = this;
-      $('#edSrcSeg').addEventListener('click', function (e) { var b = e.target.closest('[data-src]'); if (b) self.setSrc(b.dataset.src); });
-      var drop = $('#edDrop'), file = $('#edFile');
-      file.addEventListener('change', function () { if (file.files[0]) self.readFile(file.files[0]); file.value = ''; });
-      ['dragenter', 'dragover'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('over'); }); });
-      ['dragleave', 'drop'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('over'); }); });
-      drop.addEventListener('drop', function (e) { var f = e.dataTransfer && e.dataTransfer.files[0]; if (f) self.readFile(f); });
-      $('#edPaste').addEventListener('input', debounce(function () { self.ingest($('#edPaste').value, null); }, 450));
-      $('#edCover').addEventListener('change', function (e) { var f = e.target.files[0]; if (f) self.readCover(f); e.target.value = ''; });
-      $('#edCoverClear').addEventListener('click', function () { self.setCover(''); });
-      $('#edDev').addEventListener('click', function (e) { var b = e.target.closest('[data-d]'); if (!b) return; self.dev = b.dataset.d; $$('#edDev button').forEach(function (x) { x.classList.toggle('on', x === b); }); self.fit(); });
-      $('#edSave').addEventListener('click', function () { self.save(); });
-      ['edName', 'edTag', 'edDesc', 'edTech'].forEach(function (id) { $('#' + id).addEventListener('input', function () { self.auto[id] = false; }); });
-      if (window.ResizeObserver) new ResizeObserver(function () { self.fit(); }).observe($('#edPreview'));
-    },
-    open: function (p) {
-      if (!Store.isAdmin) return;
-      this.editing = p || null;
-      this.html = p ? (p.html || '') : '';
-      this.auto = { edName: !p, edTag: !p, edDesc: !p, edTech: !p };
-      $('#edTitle').textContent = p ? 'Edit project' : 'Add HTML';
-      $('#edSave').innerHTML = p ? icon('check') + ' Save changes' : icon('plus') + ' Add to portfolio';
-      $('#edName').value = p ? p.title : ''; $('#edTag').value = p ? (p.tag || '') : '';
-      $('#edDesc').value = p ? (p.desc || '') : ''; $('#edTech').value = p ? (p.tech || '') : '';
-      $('#edPaste').value = ''; $('#edFileName').textContent = p && p.html ? 'current HTML attached · drop a file to replace it' : '';
-      $('#edReport').innerHTML = '';
-      $('#edHint').textContent = Store.mode === 'server' ? 'Saving publishes to your live site immediately.' : 'Saved as a draft in this browser until you publish.';
-      this.setCover(p ? (p.cover || '') : '');
-      this.dev = isMobile() ? 'mobile' : 'desktop';
-      var dv = this.dev; $$('#edDev button').forEach(function (x) { x.classList.toggle('on', x.dataset.d === dv); });
-      this.setSrc('file');
-      this.preview();
-      Sheet.open($('#editorSheet'));
-    },
-    onClose: function () { setTimeout(function () { var f = $('#edFrame'); f.removeAttribute('srcdoc'); f.src = 'about:blank'; }, 480); },
-    setSrc: function (s) {
-      this.src = s;
-      $$('#edSrcSeg button').forEach(function (b) { b.classList.toggle('on', b.dataset.src === s); });
-      $('#edDrop').hidden = s !== 'file'; $('#edPaste').hidden = s !== 'paste';
-      if (s === 'paste' && !isMobile()) setTimeout(function () { $('#edPaste').focus(); }, 50);
-    },
-    readFile: function (f) {
-      var self = this;
-      if (!/\.html?$/i.test(f.name) && f.type !== 'text/html') { toast('Please choose an .html file', 'err'); return; }
-      if (f.size > 12 * 1024 * 1024) { toast('That file is larger than 12 MB', 'err'); return; }
-      var r = new FileReader();
-      r.onload = function () { self.ingest(String(r.result), f.name); };
-      r.onerror = function () { toast('Could not read that file', 'err'); };
-      r.readAsText(f);
-    },
-    ingest: function (raw, name) {
-      var opt = optimizeHtml(raw);
-      if (!opt.html) { this.html = ''; $('#edReport').innerHTML = ''; this.preview(); return; }
-      this.html = opt.html;
-      var a = analyzeHtml(opt.html), self = this;
-      var setIf = function (id, v) { var el = $('#' + id); if (v && (self.auto[id] || !el.value.trim())) { el.value = v; self.auto[id] = true; } };
-      var fallbackTitle = name ? name.replace(/\.html?$/i, '').replace(/[-_]+/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); }) : '';
-      setIf('edName', a.title || fallbackTitle);
-      setIf('edTag', a.tag); setIf('edDesc', a.desc); setIf('edTech', a.tech.join(', '));
-      if (name) $('#edFileName').textContent = name;
-      var chips = opt.notes.map(function (n) { return '<span>' + icon('check') + esc(n) + '</span>'; });
-      chips.push('<span>' + icon('check') + 'Responsive preview ready</span>');
-      chips.push('<span class="info">' + a.kb.toFixed(1) + ' KB</span>');
-      if (a.imgs) chips.push('<span class="info">' + a.imgs + ' image' + (a.imgs > 1 ? 's' : '') + '</span>');
-      a.tech.slice(2).forEach(function (t) { chips.push('<span class="info">' + esc(t) + '</span>'); });
-      $('#edReport').innerHTML = chips.join('');
-      this.preview();
-    },
-    preview: function () {
-      var box = $('#edFrameBox'), f = $('#edFrame');
-      if (!this.html) { box.classList.remove('ready'); $('#edEmpty').hidden = false; f.removeAttribute('srcdoc'); return; }
-      $('#edEmpty').hidden = true;
-      f.srcdoc = prepareHtml(this.html, false);
-      box.classList.add('ready');
-      this.fit();
-    },
-    fit: function () {
-      var box = $('#edFrameBox'), pv = $('#edPreview'); if (!box || !pv.clientWidth) return;
-      var d = DIMS[this.dev], s = Math.min((pv.clientWidth - 24) / d[0], (pv.clientHeight - 24) / d[1]);
-      box.style.width = d[0] + 'px'; box.style.height = d[1] + 'px';
-      box.style.transform = 'translate(-50%,-50%) scale(' + s.toFixed(4) + ')';
-    },
-    readCover: function (f) {
-      var self = this;
-      if (!/^image\//.test(f.type)) { toast('Please choose an image', 'err'); return; }
-      var img = new Image(), url = URL.createObjectURL(f);
-      img.onload = function () {
-        var max = 1200, sc = Math.min(1, max / img.width), c = document.createElement('canvas');
-        c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
-        var ctx = c.getContext('2d'); ctx.fillStyle = '#0b0f19'; ctx.fillRect(0, 0, c.width, c.height);
-        ctx.drawImage(img, 0, 0, c.width, c.height);
-        URL.revokeObjectURL(url);
-        self.setCover(c.toDataURL('image/jpeg', 0.82));
-      };
-      img.onerror = function () { toast('Could not read that image', 'err'); };
-      img.src = url;
-    },
-    setCover: function (v) {
-      this.cover = v || '';
-      var im = $('#edCoverPrev');
-      im.hidden = !this.cover; $('#edCoverClear').hidden = !this.cover;
-      if (this.cover) im.src = this.cover; else im.removeAttribute('src');
-    },
-    save: function () {
-      var title = $('#edName').value.trim(), self = this;
-      if (!this.html && !this.editing) { toast('Add an HTML file or paste your code first', 'err'); return; }
-      if (!title) { $('#edName').classList.add('err'); $('#edName').focus(); toast('Give the project a title', 'err'); return; }
-      $('#edName').classList.remove('err');
-      var now = Date.now(), list = clone(Store.list);
-      var data = {
-        title: title, tag: $('#edTag').value.trim() || 'Project', desc: $('#edDesc').value.trim(),
-        tech: $('#edTech').value.trim(), cover: this.cover, html: this.html, updatedAt: now
-      };
-      var id, msg;
-      if (this.editing) {
-        id = this.editing.id;
-        list = list.map(function (p) { return p.id === id ? Object.assign({}, p, data) : p; });
-        msg = 'Project updated';
-      } else {
-        id = newId(); data.id = id; data.createdAt = now;
-        list.unshift(data);
-        msg = Store.mode === 'server' ? 'Added and published' : 'Added to Selected Works';
-      }
-      var btn = $('#edSave'); btn.disabled = true;
-      Work.filter = 'All';
-      Admin.save(list, this.editing ? null : id, msg).then(function () {
-        btn.disabled = false;
-        Sheet.close($('#editorSheet'));
-        setTimeout(function () {
-          var c = $('.work-card[data-id="' + id + '"]');
-          if (c && mode === 'scroll') c.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          else if (c && mode === 'slides' && IDS[cur] !== 'work') goTo(IDS.indexOf('work'));
-        }, 350);
-      }).catch(function () { btn.disabled = false; });
     }
   };
 
@@ -3037,7 +2581,7 @@
     Hook.init(); Timeline.init(); Steps.init();
     buildMarquee();
     buildDeckUI();
-    Thumbs.init(); Viewer.init(); Work.init(); Editor.init(); AppShow.init(); Feat.init();
+    Thumbs.init(); Viewer.init(); Work.init(); AppShow.init(); Feat.init();
     initContact(); initHScrollDots(); Tabs.init(); Sphere.init(); Spotlight.init();
     Lightbox.init(); Design.init();
     $$('.tilt').forEach(function (el) { Tilt.bind(el); });
@@ -3064,11 +2608,7 @@
     if (reduced) root.classList.add('no-anim');
     Reveal.init();
 
-    Store.init().then(function () {
-      Work.render();
-      Admin.init();
-      if (location.hash === '#admin') setTimeout(function () { Admin.openLogin(); }, 1300);
-    });
+    Store.init().then(function () { Work.render(); });
 
     runPreloader().then(heroIntro);
     Nav.sync(); updateModeSwitch();
